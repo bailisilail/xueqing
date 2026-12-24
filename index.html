@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-sp-mode="scroll">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能学情分析与多维评价系统</title>
+<style>
+:root{
+  --accent:#3B82F6; --accent-dark:#A78BFA; --accent-soft:rgba(59,130,246,.14);
+  --bg:#0A0F1C; --panel:#0F1729; --panel-soft:#151F35;
+  --text:#F8FAFC; --muted:#9AA9BE; --faint:#6B7C96; --line:#283348;
+  --c1:#3B82F6; --c2:#22C55E; --c3:#F59E0B; --c4:#F43F5E; --c5:#A855F7; --c6:#EC4899; --c7:#06B6D4;
+  --grad:linear-gradient(135deg,#3B82F6 0%,#8B5CF6 50%,#9333EA 100%);
+  --radius:12px; --shadow:0 4px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;font-size:14px}
+img{max-width:100%;height:auto}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+.topbar{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--grad)}
+body:before{content:"";position:fixed;inset:0 0 auto 0;height:420px;background:radial-gradient(700px 260px at 18% -8%,rgba(59,130,246,.20),transparent 60%),radial-gradient(600px 240px at 88% -12%,rgba(147,51,234,.16),transparent 60%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1}
+.topbar .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--accent-dark);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+.filters{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filters select,.filters input{font-size:13px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-height:38px}
+.filters select{min-width:110px}
+.btn{border:none;border-radius:7px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;min-height:38px}
+.btn-primary{background:var(--grad);color:#fff}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-ghost{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+.btn-danger{background:rgba(244,63,94,.16);color:#FB7185;border:1px solid rgba(244,63,94,.35)}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent-dark);border-radius:14px;padding:5px 12px;font-size:12px;font-weight:600}
+.hero{padding:26px 0 8px}
+.hero h1{font-size:clamp(22px,3.4vw,32px);line-height:1.3;font-weight:750;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--accent)}
+.hero p{color:var(--muted);margin-top:8px;max-width:860px}
+.hero .sub{color:#A78BFA;font-weight:600;font-size:13px;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.kpi .num{font-size:30px;font-weight:750;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--accent)}
+.kpi .lbl{color:var(--muted);font-size:13px;margin-top:2px}
+.kpi .bar{height:3px;background:var(--grad);border-radius:3px;margin-top:10px;width:36%}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.card h3{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--grad)}
+.card .hint{font-size:12px;color:var(--faint);margin-bottom:8px}
+.col-6{grid-column:span 6}.col-4{grid-column:span 4}.col-8{grid-column:span 8}.col-12{grid-column:span 12}
+.chartbox{width:100%;overflow-x:auto}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;background:var(--panel-soft)}
+tbody tr:hover{background:rgba(59,130,246,.08)}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent-dark)}
+.pill.g{background:rgba(34,197,94,.16);color:#4ADE80}.pill.o{background:rgba(245,158,11,.16);color:#FBBF24}.pill.r{background:rgba(244,63,94,.16);color:#FB7185}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 14px;border-bottom:1px solid var(--line);padding-bottom:0}
+.nav button{background:none;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:14px;color:var(--muted);cursor:pointer;font-weight:600;min-height:40px}
+.nav button.active{color:#C4B5FD;border-bottom-color:#8B5CF6}
+.section{display:none}.section.active{display:block}
+.report{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow);margin-bottom:14px}
+.report h2{font-size:19px;color:#A78BFA;margin-bottom:4px}
+.report h4{font-size:15px;margin:18px 0 8px;color:var(--text);padding-left:10px;border-left:3px solid var(--grad)}
+.report p{color:var(--muted);margin:8px 0}
+.report ul{margin:8px 0 8px 20px;color:var(--muted)}
+.report li{margin:4px 0}
+.loop{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0}
+.loop .node{background:var(--accent-soft);color:#C4B5FD;border-radius:8px;padding:9px 13px;font-size:13px;font-weight:600}
+.loop .arw{color:#A78BFA;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.note{background:var(--accent-soft);border-left:3px solid var(--grad);padding:10px 14px;border-radius:6px;color:#C4B5FD;font-size:13px;margin:10px 0}
+.foot{text-align:center;color:var(--faint);font-size:12px;padding:26px 0 34px}
+.coursebar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.coursebar-item{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(139,92,246,.05));border:1px solid rgba(59,130,246,.28);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+.coursebar-item .ci{flex:none;width:34px;height:34px;border-radius:9px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.coursebar-item .ck{font-size:11px;color:var(--faint)}
+.coursebar-item .cv{font-size:13px;font-weight:700;color:var(--text);margin-top:1px;white-space:normal}
+.section-title{font-size:17px;font-weight:750;color:var(--text);margin:20px 0 10px;display:flex;align-items:center;gap:9px}
+.section-title .bar{width:4px;height:18px;background:var(--grad);border-radius:2px}
+.kpi .sub{font-size:11px;color:var(--faint);margin-top:6px}
+.flowsteps{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 0}
+.flowstep{flex:1;min-width:130px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px 13px;position:relative}
+.flowstep .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--grad);color:#fff;font-size:11px;font-weight:700;margin-bottom:5px}
+.flowstep .t{font-size:13px;font-weight:700;color:var(--text)}
+.flowstep .d{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+.flowstep .arrow{position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--accent);font-weight:700;z-index:1}
+.progress-row{display:flex;align-items:center;gap:10px;margin:9px 0}
+.progress-row .pl{width:96px;font-size:12px;color:var(--text);font-weight:600;flex:none}
+.progress-row .pt{flex:1;height:14px;background:var(--panel-soft);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.progress-row .pt i{display:block;height:100%;border-radius:8px}
+.progress-row .pv{width:40px;text-align:right;font-size:12px;font-weight:700;color:#A78BFA;flex:none}
+@media(max-width:1024px){.col-8,.col-6,.col-4{grid-column:span 12}.kpis{grid-template-columns:repeat(2,1fr)}.coursebar{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){
+  .grid{grid-template-columns:1fr}.col-6,.col-4,.col-8,.col-12{grid-column:span 1}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+  .filters{margin-left:0;width:100%}
+  .report{padding:16px}
+  .nav{overflow-x:auto;flex-wrap:nowrap}
+}
+/* ===== 学生个体学情 / 干预 / 赛题 / 定期生成 ===== */
+.stu-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(139,92,246,.05));border:1px solid rgba(59,130,246,.28);border-radius:9px;padding:10px 14px;margin:6px 0 12px}
+.stu-bar .sid{font-weight:700;color:#C4B5FD}
+.stu-bar .spill{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:3px 10px;font-size:12px;color:var(--muted)}
+.stu-bar .spill b{color:#C4B5FD}
+.iv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0}
+.iv-card{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;padding:12px 14px;background:var(--panel)}
+.iv-card.warn{border-left-color:var(--c3)}.iv-card.danger{border-left-color:var(--c4)}.iv-card.good{border-left-color:var(--c2)}
+.iv-card .t{font-weight:750;font-size:14px;color:var(--text);display:flex;align-items:center;gap:7px}
+.iv-card .cond{font-size:11px;color:var(--faint);margin:4px 0 7px}
+.iv-card .act{font-size:12px;color:var(--muted);line-height:1.65}
+.iv-card .act b{color:#A78BFA}
+.contest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.contest{border:1px solid var(--line);border-radius:10px;padding:14px;background:linear-gradient(160deg,rgba(59,130,246,.12),rgba(15,23,41,.6));box-shadow:var(--shadow)}
+.contest .ct{font-weight:750;color:#C4B5FD;font-size:14px;display:flex;align-items:center;gap:7px}
+.contest .ct .medal{width:22px;height:22px;border-radius:6px;background:var(--grad);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.contest .cd{font-size:12px;color:var(--muted);margin:8px 0;line-height:1.65}
+.contest .cd b{color:var(--text)}
+.contest .cf{font-size:11px;color:var(--faint);border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.sched{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.sched-item{border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:var(--panel-soft)}
+.sched-item .sc-f{font-size:12px;font-weight:750;color:#C4B5FD;display:flex;align-items:center;gap:6px}
+.sched-item .sc-t{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.sched-item .sc-o{font-size:11px;color:var(--faint);margin-top:6px}
+.auto-tag{display:inline-block;font-size:11px;font-weight:600;color:#4ADE80;background:rgba(34,197,94,.16);border-radius:10px;padding:2px 9px}
+@media(max-width:900px){.iv-grid{grid-template-columns:1fr}.contest-grid,.sched{grid-template-columns:1fr}}
+/* ===== 报告导出弹窗 & 轻提示 ===== */
+.modal-mask{position:fixed;inset:0;background:rgba(4,8,18,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:99;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-mask[hidden]{display:none}
+.modal{width:min(540px,100%);max-height:calc(100vh - 36px);overflow:auto;background:linear-gradient(180deg,#121C33,#0E1628);border:1px solid #2C3A57;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.55);position:relative}
+.m-head{display:flex;align-items:center;justify-content:space-between;padding:15px 20px 13px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(59,130,246,.14),rgba(139,92,246,.06))}
+.m-head h3{font-size:16px;font-weight:750;color:#E9EEF9;display:flex;align-items:center;gap:9px}
+.m-head h3 .logo{width:26px;height:26px;border-radius:7px;background:var(--grad);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.m-x{background:none;border:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:6px}
+.m-x:hover{background:rgba(255,255,255,.08);color:#fff}
+.m-body{padding:16px 20px 6px}
+.seg{display:flex;background:#0A1120;border:1px solid var(--line);border-radius:9px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{flex:1;border:none;background:none;color:var(--muted);font-size:13px;font-weight:650;padding:9px 10px;border-radius:6px;cursor:pointer;min-height:38px}
+.seg button.active{background:linear-gradient(135deg,#3B82F6,#7C3AED);color:#fff;box-shadow:0 4px 14px rgba(59,130,246,.35)}
+.m-field{margin-bottom:12px}
+.m-field[hidden]{display:none}
+.m-field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.m-field select{width:100%;font-size:13px;color:var(--text);background:#0C1423;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:42px}
+.m-field select:focus{outline:none;border-color:#6D8BFF;box-shadow:0 0 0 3px rgba(96,165,250,.18)}
+.m-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.m-card{background:#0C1423;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.m-card .k{font-size:10.5px;color:var(--faint)}
+.m-card .v{font-size:14px;font-weight:750;color:#C4B5FD;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-card .v small{font-size:10.5px;color:var(--muted);font-weight:500}
+.m-tip{font-size:12px;color:var(--muted);line-height:1.7;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.20);border-radius:8px;padding:9px 12px;margin:12px 0 4px}
+.m-tip b{color:#C4B5FD}
+.m-foot{display:flex;align-items:center;gap:8px;padding:14px 20px 18px}
+.m-foot .m-spacer{flex:1}
+.m-foot .btn:disabled{opacity:.55;cursor:not-allowed}
+.m-busy{position:absolute;inset:0;background:rgba(8,13,25,.88);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;z-index:3;border-radius:14px}
+.m-busy[hidden]{display:none}
+.m-spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(139,92,246,.25);border-top-color:#8B5CF6;animation:mspin .8s linear infinite}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.m-busy .bt{font-size:13.5px;color:#E5EBF7;font-weight:650}
+.m-busy .bs{font-size:12px;color:var(--muted)}
+.m-prog{width:240px;max-width:70%;height:5px;border-radius:3px;background:rgba(255,255,255,.10);overflow:hidden}
+.m-prog i{display:block;height:100%;width:0;background:var(--grad);border-radius:3px;transition:width .25s}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px);background:#101B31;border:1px solid #33507F;color:#E8F0FF;font-size:13px;font-weight:600;padding:11px 18px;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:all .28s;z-index:120;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:#7F3345;color:#FFD9DF}
+@media(max-width:560px){.m-cards{grid-template-columns:repeat(2,1fr)}.m-foot{flex-wrap:wrap}.m-foot .m-spacer{display:none}.m-foot .btn{flex:1}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="logo">智</span><span>智能学情评价系统</span></div>
+    <div class="filters">
+      <span class="tag">操作画像看板</span>
+      <select id="fGroup" aria-label="小组筛选"><option value="all">全部小组</option><option>第1组</option><option>第2组</option><option>第3组</option><option>第4组</option><option>第5组</option><option>第6组</option><option>第7组</option><option>第8组</option><option>第9组</option><option>第10组</option></select>
+      <select id="fStudent" aria-label="学生筛选"><option value="all">全部学生</option></select>
+      <select id="fRole" aria-label="岗位筛选"><option value="all">全部岗位</option><option>商业洞察师</option><option>业务策划师</option><option>数智运营师</option><option>价值决策师</option></select>
+      <button class="btn btn-primary" id="btnRefresh">刷新</button>
+      <button class="btn btn-ghost" id="btnExportReport" title="按个人或小组导出 PDF 学情分析报告">导出学情报告</button>
+      <button class="btn btn-danger" id="btnClear">清空日志</button>
+      <button class="btn btn-ghost" id="btnExport">导出日志</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="sub">《财经智能体开发与应用》· 课程学情数据中心</div>
+    <h1>智能学情分析与多维评价系统</h1>
+  </div>
+
+  <div class="coursebar">
+    <div class="coursebar-item"><span class="ci">课</span><div><div class="ck">课程名称</div><div class="cv">财经智能体开发与应用</div></div></div>
+    <div class="coursebar-item"><span class="ci">班</span><div><div class="ck">授课班级</div><div class="cv">2026k-1 班 · 10 个小组</div></div></div>
+    <div class="coursebar-item"><span class="ci">人</span><div><div class="ck">选课规模</div><div class="cv">55 人 · 6 个专业</div></div></div>
+    <div class="coursebar-item"><span class="ci">期</span><div><div class="ck">教学周期</div><div class="cv">第 6／10／14 周 · 三案例节点</div></div></div>
+  </div>
+
+  <div class="note" style="margin:0 0 14px">培养目标：把 AI 嵌入经营场景、对业务结果负责的复合型管理者。评价框架由<b>知识维度（5 项）</b>与<b>能力维度（7 项）</b>构成，共 12 项可采集、可追溯、可干预的观测指标。</div>
+
+  <div class="grid" style="margin-bottom:14px">
+    <div class="card col-6"><h3><span class="dot"></span>知识维度 · 经管为体，数据与 AI 为用</h3><div class="hint">5 项知识指标及指标内涵</div><div class="scroll"><table><thead><tr><th>指标</th><th>内涵与观测要点</th></tr></thead><tbody>
+      <tr><td>经管核心知识</td><td>经济学、会计、金融、战略、组织管理为底座；理解商业运行规律与因果机制，而非记忆模型</td></tr>
+      <tr><td>数据与算法知识</td><td>统计、数据分析、机器学习基础；看懂模型逻辑、适用条件与结论边界</td></tr>
+      <tr><td>AI 与数字技术知识</td><td>大模型、智能体、RPA、数据库、BI 工具；知道何时使用、由谁决策、出错如何兜底</td></tr>
+      <tr><td>行业与制度知识</td><td>具体产业、业务流程、法律法规、数据治理与国际规则；技术放进真实场景才有价值</td></tr>
+      <tr><td>人文与伦理知识</td><td>隐私保护、算法公平、职业诚信与社会责任；AI 越强，人的价值判断越重要</td></tr>
+    </tbody></table></div></div>
+    <div class="card col-6"><h3><span class="dot"></span>能力维度 · 人负责判断，AI 负责加速</h3><div class="hint">7 项能力指标及指标内涵</div><div class="scroll"><table><thead><tr><th>指标</th><th>内涵与观测要点</th></tr></thead><tbody>
+      <tr><td>问题定义能力</td><td>把模糊经营现象转化为清晰、可分析问题，并判断哪些问题值得解决</td></tr>
+      <tr><td>人机协同能力</td><td>拆解任务、设计提示词、审核 AI 输出，持续改进智能体工作流</td></tr>
+      <tr><td>数据判断能力</td><td>评估数据来源、样本质量、指标口径与模型偏差，识别 AI 错误或幻觉</td></tr>
+      <tr><td>综合决策能力</td><td>信息不完整、目标冲突、结果不确定时权衡取舍，并对最终决策负责</td></tr>
+      <tr><td>跨界执行能力</td><td>连接技术、业务与管理人员，兼顾成本、效率、风险与组织接受度</td></tr>
+      <tr><td>沟通与变革能力</td><td>把技术结论转成管理层听得懂的判断，推动团队学习与组织适应</td></tr>
+      <tr><td>伦理治理能力</td><td>识别算法歧视、数据滥用与利益冲突，建立合规审查、人工监督与问责</td></tr>
+    </tbody></table></div></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="num">55</div><div class="lbl">选课学生</div><div class="sub">6 个专业 · 10 个小组（每组 4-6 人）</div><div class="bar"></div></div>
+    <div class="kpi"><div class="num">82%</div><div class="lbl">综合达成度</div><div class="sub">较上阶段 ↑ 6 个百分点</div><div class="bar"></div></div>
+    <div class="kpi"><div class="num" id="kTotal">—</div><div class="lbl">过程记录</div><div class="sub" id="kFilterSub">当前筛选 — 条</div><div class="bar"></div></div>
+    <div class="kpi"><div class="num" id="kGroups">—</div><div class="lbl">活跃小组</div><div class="sub" id="kRolesSub">涉及 — 类岗位</div><div class="bar"></div></div>
+  </div>
+
+  <div class="note" style="margin:0 0 14px"><span class="auto-tag">定期自动生成</span> 智能分析看板按周定时（每周日 22:00）为<b>每位学生</b>生成能力达成度雷达图与可追溯过程报告；点击顶部"学生"下拉可查看个体画像，点击"导出学情报告"可按个人或小组选择对象，一键导出 A4 版 PDF 学情分析报告。</div>
+
+  <div class="nav" role="tablist">
+    <button class="active" data-tab="board">操作画像看板</button>
+    <button data-tab="collect">数据采集机制</button>
+    <button data-tab="weight">多维考核权重</button>
+    <button data-tab="trace">可追溯过程记录</button>
+    <button data-tab="report">达成度分析报告</button>
+    <button data-tab="loop">教学干预闭环</button>
+  </div>
+
+  <!-- 看板 -->
+  <div class="section active" id="tab-board">
+    <div class="grid">
+      <div class="card col-6"><h3><span class="dot"></span>七维能力画像雷达图</h3><div class="hint">本组 vs 班级均值 · 单位：分（百分制）· 对照框架能力维度</div><div class="chartbox"><svg id="radarMain" viewBox="0 0 460 340" width="100%" height="310"></svg></div><div class="legend" id="radarLegend"></div></div>
+      <div class="card col-6"><h3><span class="dot"></span>五维知识结构雷达图</h3><div class="hint">本组 vs 班级均值 · 对照框架知识维度</div><div class="chartbox"><svg id="radarKnow" viewBox="0 0 460 340" width="100%" height="310"></svg></div><div class="legend" id="knowLegend"></div></div>
+    </div>
+    <div class="grid">
+      <div class="card col-12"><h3><span class="dot"></span>学生个体学情 · 达成度雷达图与可追溯过程报告</h3><div class="hint">系统定期生成 · 顶部选择学生后联动：个体雷达图 + 自动分层干预建议</div>
+        <div class="stu-bar" id="stuBar"></div>
+        <div class="grid2">
+          <div><div class="chartbox"><svg id="radarStudent" viewBox="0 0 460 340" width="100%" height="300"></svg></div><div class="legend" id="stuLegend"></div></div>
+          <div>
+            <h4 style="font-size:13px;margin:0 0 6px;color:var(--text)">可追溯过程报告（个体 · 定期生成）</h4>
+            <div class="scroll"><table><thead><tr><th>报告项</th><th>本期值</th><th>说明</th></tr></thead><tbody id="stuProcess"></tbody></table></div>
+            <div id="stuInterv" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card col-8"><h3><span class="dot"></span>知识指标覆盖度画像</h3><div class="hint">按知识维度归集的操作覆盖度（%）</div><div class="chartbox"><svg id="barKnowledge" viewBox="0 0 680 320" width="100%" height="300"></svg></div></div>
+      <div class="card col-4"><h3><span class="dot"></span>各模块操作频次</h3><div class="hint">按模块统计操作次数</div><div class="chartbox"><svg id="barModule" viewBox="0 0 340 320" width="100%" height="300"></svg></div></div>
+    </div>
+    <div class="grid">
+      <div class="card col-6"><h3><span class="dot"></span>学生专业分布</h3><div class="hint">2026k-1 班 · 6 个专业 55 人（示例）</div><div class="chartbox"><svg id="donutMajor" viewBox="0 0 420 300" width="100%" height="280"></svg></div></div>
+      <div class="card col-6"><h3><span class="dot"></span>案例完成进度</h3><div class="hint">三大案例节点 · 按任务完成率统计（示例）</div><div id="caseProgress" style="padding:14px 4px"></div><div class="note" style="margin:6px 0 0;font-size:12px">进度与达成度联动：未达节点纳入分层干预，完成后解锁下一案例数据集。</div></div>
+    </div>
+    <div class="grid">
+      <div class="card col-4"><h3><span class="dot"></span>各组七维能力对比</h3><div class="hint">多组雷达叠加 · 图例见下</div><div class="chartbox"><svg id="radarMulti" viewBox="0 0 460 340" width="100%" height="290"></svg></div><div class="legend" id="groupLegend"></div></div>
+      <div class="card col-4"><h3><span class="dot"></span>岗位操作分布</h3><div class="hint">四类岗位操作占比</div><div class="chartbox"><svg id="donutRole" viewBox="0 0 340 300" width="100%" height="280"></svg></div></div>
+      <div class="card col-4"><h3><span class="dot"></span>操作时间线</h3><div class="hint">19:05 — 19:20 操作活跃度</div><div class="chartbox"><svg id="lineTime" viewBox="0 0 460 300" width="100%" height="280"></svg></div></div>
+    </div>
+    <div class="card col-12" style="margin-bottom:14px"><h3><span class="dot"></span>最近操作明细</h3><div class="hint">平台导出的可追溯过程性学习记录（示例样本）</div><div class="scroll"><table id="tblOps"><thead><tr><th>时间戳</th><th>班级／小组</th><th>岗位</th><th>模块</th><th>操作内容</th><th>状态变更</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <!-- 数据采集机制 -->
+  <div class="section" id="tab-collect">
+    <div class="report">
+      <h2>一、学习过程数据采集机制</h2>
+      <p>课程依托教学平台与编程智能体，无感采集三类学习过程数据；每类数据均带毫秒级时间戳、班级／小组／岗位／模块标识与操作前后状态，形成完整证据链。</p>
+      <h4>三类过程数据的采集</h4>
+      <div class="scroll"><table><thead><tr><th>数据类型</th><th>采集内容</th><th>采集手段</th><th>对应评价用途</th></tr></thead><tbody>
+        <tr><td><span class="pill">行为轨迹</span></td><td>登录与在线时长、岗位切换、模块操作顺序、节点激活状态、页面停留</td><td>平台埋点与操作日志</td><td>出勤与课堂表现、实践操作能力</td></tr>
+        <tr><td><span class="pill">AI工具调用日志</span></td><td>Prompt 版本迭代、AI 代码生成与修改记录、对话轮次、工具调用参数</td><td>编程智能体会话导出与平台代理层</td><td>AI 工具应用能力、人机协同质量</td></tr>
+        <tr><td><span class="pill">实践操作表现</span></td><td>模型 F1/AUC、回归 MAE、阈值调整轨迹、ROI 测算、业务逻辑校验结果</td><td>模型评估报告与规则引擎校验</td><td>问题分析与解决能力、合规审查</td></tr>
+      </tbody></table></div>
+      <h4>四类数据源支撑</h4>
+      <ul>
+        <li><b>全链路 AI 交互日志</b>：Prompt 版本迭代、AI 代码生成及修改记录。</li>
+        <li><b>模型评估报告</b>：分类模型 F1/AUC、物流回归模型 MAE。</li>
+        <li><b>业务逻辑校验记录</b>：标注的"数据穿越"拦截、幻觉纠错。</li>
+        <li><b>智能画像看板</b>：各角色操作频次与能力雷达图。</li>
+      </ul>
+      <div class="note">数字画像双重定位：一是模型结果的参照物，佐证"算得准不准"；二是过程评价的分析依据，回答"代码是 AI 直出的还是人机共创的"。</div>
+      <h4>四类岗位角色</h4>
+      <p>商业洞察师（洞察）· 业务策划师（统筹）· 数智运营师（执行）· 价值决策师（推演）。</p>
+    </div>
+  </div>
+
+  <!-- 多维考核权重 -->
+  <div class="section" id="tab-weight">
+    <div class="report">
+      <h2>二、多维考核权重</h2>
+      <p>个人总评成绩 ＝（过程性评价得分×50% ＋ 结果性评价得分×50%）× 学生个人评价系数，系数取值 0.90—1.10。</p>
+      <h4>总成绩构成</h4>
+      <div class="scroll"><table><thead><tr><th>评价模块</th><th>权重</th><th>构成</th><th>数据与方式</th></tr></thead><tbody>
+        <tr><td>过程性评价</td><td><span class="pill">50%</span></td><td>出勤与课堂表现 10% ＋ 案例实战与人机协同 40%</td><td>系统日志＋操作画像＋教师现场校验</td></tr>
+        <tr><td>结果性评价</td><td><span class="pill">50%</span></td><td>期末团队商业决策报告及答辩</td><td>教师交叉评阅</td></tr>
+        <tr><td>个人评价系数</td><td><span class="pill o">0.90—1.10</span></td><td>团队互评，参考客观日志校准</td><td>互评面板＋Prompt 频次＋审查命中率</td></tr>
+      </tbody></table></div>
+      <h4>知识维度考核权重（合计 15% · 经管为体、数据与 AI 为用）</h4>
+      <div class="scroll"><table><thead><tr><th>知识指标</th><th>权重</th><th>具体评价内容</th><th>评定节点</th></tr></thead><tbody>
+        <tr><td>经管核心知识</td><td><span class="pill">4%</span></td><td>经济学／会计／金融／战略／组织管理底座，商业运行规律与因果机制辨析（非模型记忆）</td><td>第 6／10／14 周</td></tr>
+        <tr><td>数据与算法知识</td><td><span class="pill">3%</span></td><td>统计与数据分析、机器学习基础概念，模型逻辑／适用条件／结论边界说明</td><td>第 6／10／14 周</td></tr>
+        <tr><td>AI 与数字技术知识</td><td><span class="pill">3%</span></td><td>大模型／智能体／RPA／数据库／BI 工具选型，何时使用、由谁决策、出错兜底</td><td>第 6／10／14 周</td></tr>
+        <tr><td>行业与制度知识</td><td><span class="pill">3%</span></td><td>产业与业务流程、法律法规、数据治理及国际规则在真实场景中的落地判断</td><td>第 6／10／14 周</td></tr>
+        <tr><td>人文与伦理知识</td><td><span class="pill">2%</span></td><td>隐私保护、算法公平、职业诚信与社会责任的价值判断记录</td><td>第 6／10／14 周</td></tr>
+      </tbody></table></div>
+      <h4>能力维度考核权重（合计 35% · 人负责判断，AI 负责加速）</h4>
+      <div class="scroll"><table><thead><tr><th>能力指标</th><th>权重</th><th>具体评价内容</th><th>评定节点</th></tr></thead><tbody>
+        <tr><td>问题定义能力</td><td><span class="pill">4%</span></td><td>把模糊经营现象转化为清晰可分析问题，判断哪些问题值得解决</td><td>第 6／10／14 周</td></tr>
+        <tr><td>人机协同能力</td><td><span class="pill">7%</span></td><td>任务拆解、提示词设计、AI 输出审核、智能体工作流持续改进；Prompt 迭代深度与代码审查纠错命中</td><td>第 6／10／14 周</td></tr>
+        <tr><td>数据判断能力</td><td><span class="pill">6%</span></td><td>评估数据来源／样本质量／指标口径／模型偏差，识别 AI 生成错误或幻觉</td><td>第 6／10／14 周</td></tr>
+        <tr><td>综合决策能力</td><td><span class="pill">6%</span></td><td>信息不完整与目标冲突下权衡取舍，ROI 干预阈值推演，对最终决策负责</td><td>第 6／10／14 周</td></tr>
+        <tr><td>跨界执行能力</td><td><span class="pill">4%</span></td><td>RAG 工作流节点设计、一票否决项拦截、非对称代价规则修正、冷启动兜底</td><td>第 6／10／14 周</td></tr>
+        <tr><td>沟通与变革能力</td><td><span class="pill">4%</span></td><td>把技术结论转成管理层听得懂的判断，跨角色协作、团队学习与新流程适应</td><td>第 6／10／14 周</td></tr>
+        <tr><td>伦理治理能力</td><td><span class="pill">4%</span></td><td>防杀熟／防偏见／防隐私泄露，建立合规审查、人工监督与问责机制</td><td>第 6／10／14 周</td></tr>
+        <tr><td>出勤与课堂表现</td><td><span class="pill">10%</span></td><td>全程出勤、课堂互动、跨专业团队协作</td><td>每节课</td></tr>
+      </tbody></table></div>
+      <div class="note">口径说明：过程性评价 50% ＝ 知识维度 15% ＋ 能力维度（含出勤）35%；其中人机协同（7%）与数据判断（6%）权重最高，体现"AI 负责加速、人负责判断"。交叉矩阵：金融风控节点侧重综合决策与伦理治理；物流节点侧重数据判断与非对称代价；数字营销节点侧重人机协同与问题定义。</div>
+    </div>
+  </div>
+
+  <!-- 可追溯过程记录 -->
+  <div class="section" id="tab-trace">
+    <div class="report">
+      <h2>三、可追溯过程记录样本</h2>
+      <p>教学平台提供"一键导出日志"能力，可下载操作日志与大模型对话记录。下表为平台导出的过程性学习记录样本（示例数据）。</p>
+      <h4>过程记录如何生成：五步可追溯链路</h4>
+      <div class="flowsteps">
+        <div class="flowstep"><span class="n">1</span><div class="t">无感埋点采集</div><div class="d">平台与编程智能体双端埋点，捕获行为、AI 调用、操作三类事件</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">2</span><div class="t">统一事件建模</div><div class="d">每条事件写入时间戳＋班级/小组/岗位/模块＋操作前后状态六要素</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">3</span><div class="t">只追加存证</div><div class="d">日志只追加不覆盖，附哈希校验，防止事后篡改与 AI 代工</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">4</span><div class="t">关联能力指标</div><div class="d">事件按 5 维知识＋7 维能力口径打标，映射到对应评分点</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">5</span><div class="t">一键导出留痕</div><div class="d">导出 CSV 日志与对话记录，时间、操作、状态可逐条回溯</div></div>
+      </div>
+      <h4>过程性学习记录样本</h4>
+      <div class="scroll"><table id="tblTrace"><thead><tr><th>时间戳</th><th>班级／小组</th><th>岗位</th><th>模块</th><th>操作内容</th><th>状态变更</th></tr></thead><tbody></tbody></table></div>
+      <h4>AI 工具调用日志样本</h4>
+      <div class="scroll"><table><thead><tr><th>时间戳</th><th>小组</th><th>岗位</th><th>调用类型</th><th>版本迭代</th><th>审查结果</th></tr></thead><tbody>
+        <tr><td>2026-10-11T19:09:21.004</td><td>第1组</td><td>数智运营师</td><td>Prompt 生成</td><td>v2→v3</td><td><span class="pill g">特征翻译准确率提升</span></td></tr>
+        <tr><td>2026-10-11T19:10:36.872</td><td>第1组</td><td>数智运营师</td><td>代码生成</td><td>v1→v2</td><td><span class="pill o">发现数据穿越风险</span></td></tr>
+        <tr><td>2026-10-11T19:11:03.557</td><td>第1组</td><td>商业洞察师</td><td>纠错审查</td><td>v3→v4</td><td><span class="pill g">命中并修正逻辑幻觉</span></td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <!-- 达成度报告 -->
+  <div class="section" id="tab-report">
+    <div class="report">
+      <h2>四、课程能力达成度分析报告</h2>
+      <p>基于 2026k-1 班过程数据生成。达成度按"实际得分／目标分值"计算，标注对应评分档位；系统按周定时为每位学生与小组生成报告。</p>
+      <h4>系统定期生成机制（雷达图 ＋ 过程报告）</h4>
+      <div class="sched">
+        <div class="sched-item"><div class="sc-f">🗓 每日增量</div><div class="sc-t">每日 22:00 归集当日行为轨迹、AI 调用与操作日志，追加到个人证据链。</div><div class="sc-o">产出：当日过程记录（可逐条回溯）</div></div>
+        <div class="sched-item"><div class="sc-f">📊 每周画像</div><div class="sc-t">每周日 22:00 批量为 <b>55 名学生</b>各生成一张七维能力达成度雷达图，对比班级均值。</div><div class="sc-o">产出：个人能力雷达图 ＋ 达成度明细</div></div>
+        <div class="sched-item"><div class="sc-f">📄 定期报告</div><div class="sc-t">同步生成可追溯过程报告并归档，附诊断结论与分层干预建议，支持按人／按组导出。</div><div class="sc-o">产出：学情分析报告（HTML，可导出）</div></div>
+      </div>
+      <h4>达成度报告如何生成：六步计算链路</h4>
+      <div class="flowsteps">
+        <div class="flowstep"><span class="n">1</span><div class="t">归集过程数据</div><div class="d">汇总该组日志、AI 调用与模型评估，形成证据池</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">2</span><div class="t">映射指标打分</div><div class="d">按 5 维知识＋7 维能力评分点逐项赋分</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">3</span><div class="t">加权汇总</div><div class="d">依考核权重（知识15%＋能力35%＋结果50%）合成</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">4</span><div class="t">计算达成度</div><div class="d">达成度＝实际得分／目标分值，判定优秀/良好/合格档位</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">5</span><div class="t">诊断优势短板</div><div class="d">对比班级均值定位弱项，生成画像与结论</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">6</span><div class="t">输出分层建议</div><div class="d">自动推送巩固/挑战任务，回写干预闭环</div></div>
+      </div>
+      <h4>七维能力达成度分析结果</h4>
+      <div class="scroll"><table><thead><tr><th>能力指标</th><th>目标分值</th><th>实际得分</th><th>达成度</th><th>档位</th><th>主要依据</th></tr></thead><tbody>
+        <tr><td>问题定义能力</td><td>100</td><td>86</td><td><b>86%</b></td><td><span class="pill">良好</span></td><td>业务特征翻译准确率分布集中，问题界定清晰</td></tr>
+        <tr><td>人机协同能力</td><td>100</td><td>92</td><td><b>92%</b></td><td><span class="pill g">优秀</span></td><td>Prompt 迭代 4 轮，审查纠错命中 2 次，工作流持续改进</td></tr>
+        <tr><td>数据判断能力</td><td>100</td><td>78</td><td><b>78%</b></td><td><span class="pill">良好</span></td><td>识别数据穿越风险 1 次，样本偏差识别待加强</td></tr>
+        <tr><td>综合决策能力</td><td>100</td><td>80</td><td><b>80%</b></td><td><span class="pill">良好</span></td><td>阈值调整轨迹完整，ROI 测算待细化</td></tr>
+        <tr><td>跨界执行能力</td><td>100</td><td>74</td><td><b>74%</b></td><td><span class="pill o">合格</span></td><td>多角色协同到位，组织接受度论证不足</td></tr>
+        <tr><td>沟通与变革能力</td><td>100</td><td>70</td><td><b>70%</b></td><td><span class="pill o">合格</span></td><td>结论转译较清楚，推动团队学习证据偏少</td></tr>
+        <tr><td>伦理治理能力</td><td>100</td><td>90</td><td><b>90%</b></td><td><span class="pill g">优秀</span></td><td>防穿越拦截记录完整，无违规，人工监督到位</td></tr>
+      </tbody></table></div>
+      <h4>五维知识达成度分析结果</h4>
+      <div class="scroll"><table><thead><tr><th>知识指标</th><th>目标分值</th><th>实际得分</th><th>达成度</th><th>档位</th><th>主要依据</th></tr></thead><tbody>
+        <tr><td>经管核心知识</td><td>100</td><td>90</td><td><b>90%</b></td><td><span class="pill g">优秀</span></td><td>因果机制辨析准确，能解释商业运行规律</td></tr>
+        <tr><td>数据与算法知识</td><td>100</td><td>78</td><td><b>78%</b></td><td><span class="pill">良好</span></td><td>模型逻辑清楚，结论边界说明不足</td></tr>
+        <tr><td>AI 与数字技术知识</td><td>100</td><td>85</td><td><b>85%</b></td><td><span class="pill">良好</span></td><td>工具选型恰当，兜底方案明确</td></tr>
+        <tr><td>行业与制度知识</td><td>100</td><td>70</td><td><b>70%</b></td><td><span class="pill o">合格</span></td><td>业务流程熟悉，法规与国际规则引用偏少</td></tr>
+        <tr><td>人文与伦理知识</td><td>100</td><td>92</td><td><b>92%</b></td><td><span class="pill g">优秀</span></td><td>隐私与公平判断记录完整</td></tr>
+      </tbody></table></div>
+      <div class="note">综合达成度 82%，评价为"良好"。优势在于人机协同（92%）、伦理治理（90%）与经管核心／人文伦理知识；短板在于沟通与变革（70%）、行业与制度知识（70%）及跨界执行（74%）：技术结论向管理语言的转译、产业制度情境的嵌入与组织接受度论证仍需加强。</div>
+      <h4>知识指标覆盖度画像</h4>
+      <p>经管核心知识、人文与伦理、AI 与数字技术掌握度较高；行业与制度、数据与算法相对薄弱。教师据此在后续教学中对薄弱维度增加产业案例与制度情境讲解。</p>
+      <h4>各组七维能力对比</h4>
+      <p>不同小组在七维能力上呈现差异化分布：部分小组在人机协同与数据判断维度表现突出，部分小组在综合决策与跨界执行维度存在短板。系统据此推送差异化巩固任务与挑战任务。</p>
+    </div>
+  </div>
+
+  <!-- 教学干预闭环 -->
+  <div class="section" id="tab-loop">
+    <div class="report">
+      <h2>五、教学干预闭环</h2>
+      <p>系统依据学情诊断形成"采集—诊断—干预—再采集"闭环，并对比干预前后达成度变化，验证教学成效。</p>
+      <h4>闭环如何运转：采集 → 诊断 → 干预 → 再采集</h4>
+      <div class="flowsteps">
+        <div class="flowstep"><span class="n">1</span><div class="t">采集</div><div class="d">持续采集行为、AI 调用与操作数据，更新证据池</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">2</span><div class="t">评分与校准</div><div class="d">过程评分＋结果评分，个人系数由互评与客观日志校准</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">3</span><div class="t">诊断</div><div class="d">生成达成度报告，对比均值定位优势与短板维度</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">4</span><div class="t">分层干预</div><div class="d">按学情分档推送挑战任务、专项练习或一对一辅导</div><span class="arrow">→</span></div>
+        <div class="flowstep"><span class="n">5</span><div class="t">再采集验证</div><div class="d">新一轮数据比对达成度变化，未达标者回到步骤 3</div></div>
+      </div>
+      <div class="loop">
+        <span class="node">系统采集</span><span class="arw">→</span>
+        <span class="node">过程评分</span><span class="arw">→</span>
+        <span class="node">结果评分</span><span class="arw">→</span>
+        <span class="node">互评校准</span><span class="arw">→</span>
+        <span class="node">达成度诊断</span><span class="arw">→</span>
+        <span class="node">分层干预</span><span class="arw">→</span>
+        <span class="node">再采集</span>
+      </div>
+      <h4>自动触发的分层干预机制（数据反馈 → 规则匹配 → 精准推送）</h4>
+      <p>系统依据雷达图与达成度报告中的短板维度，自动匹配以下四类干预规则并推送到人／到组，全程留痕、可回溯。</p>
+      <div class="iv-grid">
+        <div class="iv-card warn"><div class="t"><span class="pill o">问题定义薄弱</span> <span class="auto-tag">自动触发</span></div><div class="cond">判定：问题定义维度达成度 &lt; 75%，或案例问题界定不清</div><div class="act">推送<b>基础微课</b>（《从经营现象到可分析问题》）与<b>标准操作模板</b>（问题界定画布 · 5W2H 业务翻译表），配套 3 道阶梯练习，完成后回写学习记录。</div></div>
+        <div class="iv-card warn"><div class="t"><span class="pill o">AI 协同较弱</span> <span class="auto-tag">自动触发</span></div><div class="cond">判定：人机协同维度 &lt; 75%，或 Prompt 迭代 &lt; 2 轮、审查命中为 0</div><div class="act">开展<b>Prompt 设计专项训练</b>：任务拆解工作坊 + 结构化提示词模板库 + AI 输出审核清单，要求完成 3 轮迭代并通过代码审查小测。</div></div>
+        <div class="iv-card danger"><div class="t"><span class="pill r">实践产出偏离目标</span> <span class="auto-tag">自动触发</span></div><div class="cond">判定：小组实践产出偏离度 &gt; 15% 或案例节点未达标</div><div class="act">启动<b>教师一对一复盘</b>：回溯节点操作轨迹与模型评估，定位偏差环节，签订改进清单，下一节点重点复核。</div></div>
+        <div class="iv-card good"><div class="t"><span class="pill g">高阶学生</span> <span class="auto-tag">自动触发</span></div><div class="cond">判定：综合达成度 ≥ 90% 且审查记录完整</div><div class="act">推送<b>挑战任务</b>并优先对接真实数据集赛题，进入"业界接榜挂帅"通道，教师提供参赛指导与过程认定。</div></div>
+      </div>
+      <h4>其余学情分层策略</h4>
+      <div class="scroll"><table><thead><tr><th>学情类型</th><th>判定依据</th><th>干预措施</th></tr></thead><tbody>
+        <tr><td><span class="pill">中间层次</span></td><td>达成度 75%—89%</td><td>针对短板维度推送专项练习与案例复盘</td></tr>
+        <tr><td><span class="pill o">薄弱环节</span></td><td>达成度＜75% 或缺少审查记录</td><td>分层精准辅导，一对一指导 Prompt 设计与代码审查</td></tr>
+        <tr><td><span class="pill r">违规风险</span></td><td>直接复制 AI 结果、无审查记录</td><td>进入低分段，要求补充审查记录并重做关键节点</td></tr>
+      </tbody></table></div>
+      <h4>业界接榜挂帅 · 真实数据集赛题精准推送</h4>
+      <p>对高阶及专项能力突出者，系统按能力标签匹配真实赛题，鼓励并指导学生组队参赛，参赛过程纳入过程性评价认定。</p>
+      <div class="contest-grid">
+        <div class="contest"><div class="ct"><span class="medal">天</span>阿里天池大赛</div><div class="cd">阿里巴巴真实业务数据集（风控、营销、供应链等），<b>侧重数据判断与综合决策</b>；对接课程金融风控、物流决策案例。</div><div class="cf">匹配对象：综合决策／数据判断维度 ≥ 85% · 提供参赛指导与作品认定</div></div>
+        <div class="contest"><div class="ct"><span class="medal">琶</span>琶洲算法大赛</div><div class="cd">面向产业真实场景的算法挑战，<b>侧重人机协同与跨界执行</b>；对接智能体工作流与商业决策赛道。</div><div class="cf">匹配对象：人机协同／跨界执行维度 ≥ 85% · 提供赛题拆解与组队支持</div></div>
+        <div class="contest"><div class="ct"><span class="medal">黑</span>黑客松 Hackathon</div><div class="cd">限时原型开发，<b>侧重问题定义与快速落地</b>；鼓励学生跨专业组队，把课堂智能体方案做成可演示原型。</div><div class="cf">匹配对象：问题定义突出或高阶学生 · 提供导师点评与过程认定</div></div>
+      </div>
+      <div class="note">闭环成效验证：干预后系统通过新一轮过程数据采集与能力画像更新，对比达成度变化，形成"采集—诊断—干预—再采集—再诊断"的持续优化闭环。</div>
+    </div>
+  </div>
+
+  <div class="foot">《财经智能体开发与应用》· 智能学情分析与多维评价体系 · 示例数据仅用于展示看板结构，实际以平台导出为准</div>
+</div>
+
+<!-- 学情分析报告导出弹窗 -->
+<div class="modal-mask" id="rptMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rptTitle">
+    <div class="m-head">
+      <h3 id="rptTitle"><span class="logo">报</span>导出学情分析报告</h3>
+      <button class="m-x" id="rptClose" aria-label="关闭" type="button">×</button>
+    </div>
+    <div class="m-body">
+      <div class="seg" role="tablist" aria-label="导出方式">
+        <button type="button" class="active" data-scope="student" role="tab" aria-selected="true">按个人导出</button>
+        <button type="button" data-scope="group" role="tab" aria-selected="false">按小组导出</button>
+      </div>
+      <div class="m-field" id="rptStudentField">
+        <label for="rptStudent">选择学生（按小组分组，共 55 人）</label>
+        <select id="rptStudent"></select>
+      </div>
+      <div class="m-field" id="rptGroupField" hidden>
+        <label for="rptGroup">选择小组（共 10 个小组）</label>
+        <select id="rptGroup"></select>
+      </div>
+      <div class="m-cards" id="rptCards"></div>
+      <div class="m-tip" id="rptTip"></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-ghost" id="rptHtml" type="button">另存 HTML</button>
+      <span class="m-spacer"></span>
+      <button class="btn btn-ghost" id="rptCancel" type="button">取消</button>
+      <button class="btn btn-primary" id="rptPdf" type="button">导出 PDF</button>
+    </div>
+    <div class="m-busy" id="rptBusy" hidden>
+      <div class="m-spin"></div>
+      <div class="bt" id="rptBusyText">正在排版报告…</div>
+      <div class="m-prog"><i id="rptProg"></i></div>
+      <div class="bs">A4 版式 · 含雷达图、达成度明细与干预建议</div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================= 数据层 ================= */
+var DATA = {
+  ops: [
+    ["2026-10-11T19:05:00.002","2026k-1班／第1组","CEO／业务策划师","市场模块","国际市场 第1期 新节点","未激活→已激活"],
+    ["2026-10-11T19:05:07.416","2026k-1班／第1组","CFO／价值决策师","信用模块","应收账款回收","待回收→已回款"],
+    ["2026-10-11T19:06:12.803","2026k-1班／第1组","COO／业务策划师","生产模块","产能规划 第2期 排产","草稿→已提交"],
+    ["2026-10-11T19:08:45.190","2026k-1班／第1组","商业洞察师","风控模块","数据穿越拦截规则校验","触发→拦截"],
+    ["2026-10-11T19:09:21.004","2026k-1班／第1组","数智运营师","建模模块","Prompt v2→v3 生成","生成→准确率提升"],
+    ["2026-10-11T19:10:36.872","2026k-1班／第1组","数智运营师","建模模块","AI 代码生成 v1→v2","生成→发现穿越风险"],
+    ["2026-10-11T19:11:03.557","2026k-1班／第1组","商业洞察师","建模模块","Prompt v3→v4 纠错审查","命中→修正逻辑幻觉"],
+    ["2026-10-11T19:13:29.118","2026k-1班／第2组","价值决策师","市场模块","ROI 干预阈值推演","草稿→已测算"],
+    ["2026-10-11T19:15:44.002","2026k-1班／第3组","数智运营师","信用模块","WOE 特征翻译 Prompt","生成→审查"],
+    ["2026-10-11T19:17:02.661","2026k-1班／第4组","商业洞察师","风控模块","防杀熟规则校验","触发→拦截"],
+    ["2026-10-11T19:18:37.905","2026k-1班／第5组","业务策划师","生产模块","非对称代价规则修正","草稿→已提交"],
+    ["2026-10-11T19:19:51.230","2026k-1班／第1组","价值决策师","市场模块","长尾策略 预算分配","草稿→已提交"]
+  ],
+  abilityDims:["问题定义","人机协同","数据判断","综合决策","跨界执行","沟通变革","伦理治理"],
+  abilityMain:[86,92,78,80,74,70,90],
+  abilityAvg:[75,72,70,68,66,69,78],
+  knowledgeDims:["经管核心","数据算法","AI数字技术","行业制度","人文伦理"],
+  knowledgeMain:[90,78,85,70,92],
+  knowledgeAvg:[78,70,72,68,75],
+  groups:[
+    {name:"第1组",color:"var(--c1)",v:[86,92,78,80,74,70,90],k:[90,78,85,70,92],ach:88,casePct:100},
+    {name:"第2组",color:"var(--c2)",v:[74,88,84,72,80,68,76],k:[82,84,80,72,86],ach:81,casePct:88},
+    {name:"第3组",color:"var(--c3)",v:[68,72,70,88,66,74,82],k:[76,72,78,84,80],ach:78,casePct:78},
+    {name:"第4组",color:"var(--c5)",v:[80,84,66,76,88,70,72],k:[88,70,82,68,84],ach:80,casePct:72},
+    {name:"第5组",color:"var(--c4)",v:[72,76,88,82,70,66,84],k:[80,90,76,74,88],ach:79,casePct:80},
+    {name:"第6组",color:"var(--c6)",v:[90,86,74,78,82,76,88],k:[92,76,88,72,90],ach:86,casePct:95},
+    {name:"第7组",color:"var(--c7)",v:[66,70,72,68,74,88,76],k:[74,68,72,86,82],ach:74,casePct:65},
+    {name:"第8组",color:"var(--c1)",v:[78,82,80,86,76,72,80],k:[84,80,78,76,86],ach:82,casePct:84},
+    {name:"第9组",color:"var(--c2)",v:[70,90,76,74,68,70,92],k:[78,76,90,70,94],ach:80,casePct:76},
+    {name:"第10组",color:"var(--c3)",v:[84,78,72,90,86,80,74],k:[86,82,74,88,78],ach:83,casePct:90}
+  ],
+  knowledge:[["经管核心知识",90],["数据与算法",78],["AI与数字技术",85],["行业与制度",70],["人文与伦理",92],["商业伦理判断",88],["数据治理规范",74],["模型边界意识",82]],
+  modules:[["信用模块",12],["生产模块",20],["费用模块",27],["市场模块",21]],
+  roles:[["商业洞察师",16,"var(--c1)"],["业务策划师",28,"var(--c2)"],["数智运营师",20,"var(--c3)"],["价值决策师",36,"var(--c5)"]],
+  majors:[["金融学",15,"var(--c1)"],["会计学",12,"var(--c2)"],["工商管理",10,"var(--c3)"],["信息管理与信息系统",8,"var(--c5)"],["电子商务",6,"var(--c6)"],["经济学",4,"var(--c7)"]],
+  cases:[{name:"金融风控",wk:"第 6 周",pct:100,color:"var(--c2)"},{name:"物流决策优化",wk:"第 10 周",pct:78,color:"var(--c3)"},{name:"数字营销",wk:"第 14 周",pct:45,color:"var(--c1)"}],
+  timeline:[2,3,3,4,4,4,5,5,5,8,9,10,11,11,12,12,11,10,9,8,7,6,5,4]
+};
+/* ================= 学生个体数据：10组，每组4-6人，共55人（确定性生成，示例） ================= */
+var GROUP_SIZES=[6,6,6,6,6,5,5,5,5,5];
+var SURNAMES=["王","李","张","刘","陈","杨","赵","黄","周","吴","徐","孙","马","朱","胡","林","何","郭","高","罗"];
+var GIVEN=["子涵","一诺","雨桐","思远","嘉怡","浩然","欣妍","俊杰","可馨","明轩","诗涵","泽宇","佳宁","奕辰","语嫣","知行","若曦","宇轩","静怡","致远","梓涵","晨曦","梦琪","博文"];
+var STU_ROLES=["商业洞察师","业务策划师","数智运营师","价值决策师"];
+function seeded(seed){var x=Math.sin(seed*9301+49297)*233280;return x-Math.floor(x);}
+function buildStudents(){
+  var list=[],idx=0;
+  DATA.groups.forEach(function(g,gi){
+    for(var j=0;j<GROUP_SIZES[gi];j++){
+      idx++;
+      var r=function(k){return Math.round(seeded(idx*13+k*7)*100)/100;};
+      var ability=g.v.map(function(base,k){return Math.max(40,Math.min(100,Math.round(base+(r(k)-0.5)*22)));});
+      var knowledge=g.k.map(function(base,k){return Math.max(40,Math.min(100,Math.round(base+(r(10+k)-0.5)*20)));});
+      var avg=Math.round(ability.reduce(function(a,b){return a+b;},0)/ability.length);
+      var kavg=Math.round(knowledge.reduce(function(a,b){return a+b;},0)/knowledge.length);
+      var achieve=Math.round(avg*0.7+kavg*0.3);
+      var prompts=3+Math.floor(r(20)*7);
+      var reviews=Math.floor(r(21)*4);
+      var logs=8+Math.floor(r(22)*16);
+      var outputDev=Math.round((r(23)-0.45)*30);
+      list.push({
+        id:"2026k1"+("0"+gi).slice(-2)+("0"+j).slice(-2),
+        no:"S"+(1001+idx),
+        name:SURNAMES[idx%SURNAMES.length]+GIVEN[(idx*3+j)%GIVEN.length],
+        group:g.name, groupIdx:gi, role:STU_ROLES[j%4],
+        ability:ability, knowledge:knowledge, achieve:achieve,
+        prompts:prompts, reviews:reviews, logs:logs, outputDev:outputDev,
+        lastActive:"2026-12-"+("0"+(6+Math.floor(r(24)*8))).slice(-2)+"T"+(19+Math.floor(r(25)*2))+":"+("0"+Math.floor(r(26)*60)).slice(-2)
+      });
+    }
+  });
+  return list;
+}
+DATA.students=buildStudents();
+/* 分层干预规则：按维度/产出判定，自动推送 */
+VAR_INTERVENTIONS=[
+  {key:"问题定义",test:function(s){return s.ability[0]<75;},type:"问题定义薄弱",color:"o",measure:"推送基础微课《从经营现象到可分析问题》＋标准操作模板（问题界定画布·5W2H业务翻译表），配套3道阶梯练习。"},
+  {key:"人机协同",test:function(s){return s.ability[1]<75||s.prompts<3||s.reviews===0;},type:"AI协同较弱",color:"o",measure:"开展Prompt设计专项训练：任务拆解工作坊＋结构化提示词模板库＋AI输出审核清单，要求3轮迭代并通过审查小测。"},
+  {key:"实践产出",test:function(s){return s.outputDev>15;},type:"实践产出偏离目标",color:"r",measure:"启动教师一对一复盘：回溯节点操作轨迹与模型评估，定位偏差环节并签订改进清单，下一节点重点复核。"},
+  {key:"高阶",test:function(s){return s.achieve>=90&&s.reviews>=2;},type:"高阶学生",color:"g",measure:"推送挑战任务并优先对接真实数据集赛题（阿里天池／琶洲算法大赛／黑客松），提供参赛指导与过程认定。"}
+];
+function interventionsOf(s){return VAR_INTERVENTIONS.filter(function(r){return r.test(s);});}
+/* ================= 工具：SVG 绘图 ================= */
+function svg(tag,attrs,parent){var e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(var k in attrs){e.setAttribute(k,attrs[k]);}if(parent)parent.appendChild(e);return e;}
+function clear(el){while(el.firstChild)el.removeChild(el.firstChild);}
+
+/* ---------- 雷达图（通用，支持多系列 / 对照均值 / 5-7 维自适应）---------- */
+function drawRadar(svgId,series,dims){
+  var el=document.getElementById(svgId);clear(el);
+  var cx=230,cy=164,R=110,n=dims.length;
+  function pt(i,r){var a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];}
+  for(var ring=1;ring<=5;ring++){
+    var pts=[];for(var i=0;i<n;i++){var p=pt(i,R*ring/5);pts.push(p[0]+","+p[1]);}
+    svg("polygon",{points:pts.join(" "),fill:"none",stroke:"#2B3A55","stroke-width":1},el);
+  }
+  for(var i=0;i<n;i++){var p=pt(i,R);svg("line",{x1:cx,y1:cy,x2:p[0],y2:p[1],stroke:"#2B3A55","stroke-width":1},el);}
+  series.forEach(function(s){
+    var v=s.v||s, color=s.color||"#60A5FA";
+    var pts=[];for(var i=0;i<n;i++){var p=pt(i,R*(v[i]/100));pts.push(p[0]+","+p[1]);}
+    var attrs={points:pts.join(" "),fill:s.fill||"rgba(96,165,250,.14)",stroke:color,"stroke-width":s.width||2,"stroke-linejoin":"round"};
+    if(s.dash)attrs["stroke-dasharray"]="6 4";
+    svg("polygon",attrs,el);
+    for(var i=0;i<n;i++){var p=pt(i,R*(v[i]/100));svg("circle",{cx:p[0],cy:p[1],r:2.6,fill:s.dot||"#0F1729",stroke:color,"stroke-width":2},el);}
+  });
+  for(var i=0;i<n;i++){
+    var p=pt(i,R+20);
+    var anchor=Math.abs(p[0]-cx)<8?"middle":(p[0]>cx?"start":"end");
+    svg("text",{x:p[0],y:p[1],"text-anchor":anchor,"dominant-baseline":"middle","font-size":11,fill:"#94A3B8"},el).textContent=dims[i];
+  }
+}
+function legend(id,items){
+  var el=document.getElementById(id);clear(el);
+  items.forEach(function(it){
+    var s=document.createElement("span");var i=document.createElement("i");i.style.background=it.color;
+    if(it.dash)i.style.borderStyle="dashed";
+    s.appendChild(i);s.appendChild(document.createTextNode(it.name));el.appendChild(s);
+  });
+}
+
+/* ---------- 横向条形图 ---------- */
+function drawHBar(svgId,data,color){
+  var el=document.getElementById(svgId);clear(el);
+  var left=110,top=10,rowH=32,W=680-120,max=100;
+  data.forEach(function(d,i){
+    var y=top+i*rowH;
+    svg("text",{x:left-8,y:y+16,"text-anchor":"end","font-size":12,fill:"#94A3B8"},el).textContent=d[0];
+    svg("rect",{x:left,y:y+4,width:W,height:16,rx:3,fill:"#1B2740"},el);
+    svg("rect",{x:left,y:y+4,width:W*d[1]/max,height:16,rx:3,fill:color},el);
+    svg("text",{x:left+W*d[1]/max+6,y:y+17,"font-size":11,fill:"#8FA0B8"},el).textContent=d[1]+"%";
+  });
+}
+
+/* ---------- 纵向柱状图 ---------- */
+function drawVBar(svgId,data,color){
+  var el=document.getElementById(svgId);clear(el);
+  var L=40,B=270,H=210,W=300,n=data.length,bw=44,gap=(W-n*bw)/(n+1);
+  [0,10,20,30].forEach(function(t){var y=B-H*t/30;svg("line",{x1:L,y1:y,x2:L+W,y2:y,stroke:"#22304A"},el);svg("text",{x:L-6,y:y+4,"text-anchor":"end","font-size":10,fill:"#8FA0B8"},el).textContent=t;});
+  data.forEach(function(d,i){
+    var h=H*d[1]/30,x=L+gap+i*(bw+gap),y=B-h;
+    svg("rect",{x:x,y:y,width:bw,height:h,rx:4,fill:color},el);
+    svg("text",{x:x+bw/2,y:y-5,"text-anchor":"middle","font-size":11,fill:"#94A3B8"},el).textContent=d[1];
+    svg("text",{x:x+bw/2,y:B+16,"text-anchor":"middle","font-size":11,fill:"#94A3B8"},el).textContent=d[0].replace("模块","");
+  });
+}
+
+/* ---------- 环形图（中心标签 / 图例位置可配置）---------- */
+function drawDonut(svgId,data,opt){
+  opt=opt||{};var el=document.getElementById(svgId);clear(el);
+  var cx=opt.cx||150,cy=opt.cy||140,R=opt.R||92,r=opt.r||58,lx=opt.lx||272;var total=0;data.forEach(function(d){total+=d[1];});
+  var a0=-Math.PI/2;
+  data.forEach(function(d){
+    var a1=a0+d[1]/total*2*Math.PI;var large=(a1-a0)>Math.PI?1:0;
+    var x0=cx+R*Math.cos(a0),y0=cy+R*Math.sin(a0),x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1);
+    var xi1=cx+r*Math.cos(a1),yi1=cy+r*Math.sin(a1),xi0=cx+r*Math.cos(a0),yi0=cy+r*Math.sin(a0);
+    var path="M"+x0+" "+y0+" A"+R+" "+R+" 0 "+large+" 1 "+x1+" "+y1+" L"+xi1+" "+yi1+" A"+r+" "+r+" 0 "+large+" 0 "+xi0+" "+yi0+" Z";
+    svg("path",{d:path,fill:d[2],stroke:"#0F1729","stroke-width":2},el);a0=a1;
+  });
+  svg("text",{x:cx,y:cy-2,"text-anchor":"middle","font-size":22,"font-weight":700,fill:"#F8FAFC"},el).textContent=total;
+  svg("text",{x:cx,y:cy+18,"text-anchor":"middle","font-size":11,fill:"#8FA0B8"},el).textContent=opt.centerLabel||"操作总数";
+  data.forEach(function(d,i){var y=(opt.ly||60)+i*26;svg("rect",{x:lx,y:y,width:11,height:11,rx:2,fill:d[2]},el);svg("text",{x:lx+17,y:y+11,"font-size":11,fill:"#94A3B8"},el).textContent=d[0]+" "+Math.round(d[1]/total*100)+"%";});
+}
+
+/* ---------- 案例完成进度条 ---------- */
+function drawCaseProgress(elId,cases){
+  var el=document.getElementById(elId);el.innerHTML="";
+  cases.forEach(function(c){
+    var row=document.createElement("div");row.className="progress-row";
+    var lab=document.createElement("div");lab.className="pl";lab.textContent=c.name;
+    var bar=document.createElement("div");bar.className="pt";
+    var fill=document.createElement("i");fill.style.width=c.pct+"%";fill.style.background=c.color;bar.appendChild(fill);
+    var val=document.createElement("div");val.className="pv";val.textContent=c.pct+"%";
+    row.appendChild(lab);row.appendChild(bar);row.appendChild(val);el.appendChild(row);
+    var sub=document.createElement("div");sub.style.cssText="font-size:11px;color:var(--faint);margin:-6px 0 10px 106px";
+    sub.textContent=c.wk+" · "+(c.pct===100?"已完成":(c.pct>=60?"进行中":"未开始"));el.appendChild(sub);
+  });
+}
+
+/* ---------- 折线图 ---------- */
+function drawLine(svgId,arr){
+  var el=document.getElementById(svgId);clear(el);
+  var L=40,B=250,H=200,W=400,n=arr.length;var max=12;
+  [0,4,8,12].forEach(function(t){var y=B-H*t/max;svg("line",{x1:L,y1:y,x2:L+W,y2:y,stroke:"#22304A"},el);svg("text",{x:L-6,y:y+4,"text-anchor":"end","font-size":10,fill:"#8FA0B8"},el).textContent=t;});
+  var pts=[];for(var i=0;i<n;i++){var x=L+i*W/(n-1),y=B-H*arr[i]/max;pts.push([x,y]);}
+  var dline=pts.map(function(p,i){return (i?"L":"M")+p[0]+" "+p[1];}).join(" ");
+  var area=dline+" L"+pts[n-1][0]+" "+B+" L"+pts[0][0]+" "+B+" Z";
+  svg("path",{d:area,fill:"rgba(59,130,246,.14)"},el);
+  svg("path",{d:dline,fill:"none",stroke:"#60A5FA","stroke-width":2.5,"stroke-linejoin":"round"},el);
+  svg("text",{x:L,y:B+18,"font-size":11,fill:"#8FA0B8"},el).textContent="19:05";
+  svg("text",{x:L+W,y:B+18,"text-anchor":"end","font-size":11,fill:"#8FA0B8"},el).textContent="19:20";
+}
+
+/* ================= 表格渲染 ================= */
+function fillTable(tbodyId,rows){
+  var tb=document.querySelector("#"+tbodyId+" tbody");clear(tb);
+  rows.forEach(function(r){
+    var tr=document.createElement("tr");
+    r.forEach(function(c,i){var td=document.createElement("td");td.textContent=c;tr.appendChild(td);});
+    tb.appendChild(tr);
+  });
+}
+
+/* ================= 筛选联动 ================= */
+function filteredOps(){
+  var g=document.getElementById("fGroup").value, r=document.getElementById("fRole").value;
+  return DATA.ops.filter(function(op){
+    var okG=(g==="all"||op[1].indexOf(g.replace("2026k-1班 / ",""))>=0);
+    var okR=(r==="all"||op[2].indexOf(r)>=0);return okG&&okR;
+  });
+}
+function updateBoard(){
+  var rows=filteredOps();
+  fillTable("tblOps",rows);
+  fillTable("tblTrace",DATA.ops);
+  document.getElementById("kTotal").textContent=DATA.ops.length;
+  var subEl=document.getElementById("kFilterSub");if(subEl)subEl.textContent="当前筛选 "+rows.length+" 条";
+  var groups={},roles={};rows.forEach(function(op){groups[op[1]]=1;roles[op[2]]=1;});
+  document.getElementById("kGroups").textContent=Object.keys(groups).length;
+  var roleSub=document.getElementById("kRolesSub");if(roleSub)roleSub.textContent="涉及 "+Object.keys(roles).length+" 类岗位";
+}
+
+/* ================= 学生个体学情联动 ================= */
+function currentGroup(){var g=document.getElementById("fGroup").value;return g==="all"?null:g;}
+function studentsInScope(){var g=currentGroup();return g?DATA.students.filter(function(s){return s.group===g;}):DATA.students;}
+function populateStudentSelect(keep){
+  var sel=document.getElementById("fStudent");var prev=keep||sel.value;
+  sel.innerHTML="";var opt0=document.createElement("option");opt0.value="all";opt0.textContent="全部学生";sel.appendChild(opt0);
+  var list=studentsInScope();
+  list.forEach(function(s){var o=document.createElement("option");o.value=s.id;o.textContent=s.name+"（"+s.group+"）";sel.appendChild(o);});
+  if(prev&&list.some(function(s){return s.id===prev;}))sel.value=prev;else sel.value="all";
+}
+function activeStudent(){
+  var id=document.getElementById("fStudent").value;
+  if(id&&id!=="all"){var hit=DATA.students.filter(function(s){return s.id===id;})[0];if(hit)return hit;}
+  return studentsInScope()[0]||DATA.students[0];
+}
+function band(v){return v>=90?["优秀","g"]:(v>=75?["良好",""]:(v>=60?["合格","o"]:["待提升","r"]));}
+function renderStudentView(){
+  var s=activeStudent();if(!s)return;
+  var bar=document.getElementById("stuBar");clear(bar);
+  function chip(label,value,badge){
+    var e=document.createElement("span");e.className="spill";
+    e.appendChild(document.createTextNode(label+" "));
+    var b=document.createElement("b");b.textContent=value;e.appendChild(b);
+    if(badge){var sp=document.createElement("span");sp.className="pill "+badge[1];sp.textContent=badge[0];e.appendChild(sp);}
+    bar.appendChild(e);
+  }
+  var idEl=document.createElement("span");idEl.className="sid";idEl.textContent=s.name+" · "+s.no;bar.appendChild(idEl);
+  chip("小组",s.group);chip("岗位",s.role);
+  var bd=band(s.achieve);chip("综合达成度",s.achieve+"%",[bd[0],bd[1]]);
+  chip("定期生成","每周日 22:00");
+
+  drawRadar("radarStudent",[
+    {v:s.ability,color:"#60A5FA",fill:"rgba(96,165,250,.18)",dot:"#0F1729"},
+    {v:DATA.abilityAvg,color:"#F59E0B",fill:"rgba(245,158,11,.06)",dash:true,dot:"#F59E0B"}
+  ],DATA.abilityDims);
+  legend("stuLegend",[{name:s.name+"·能力",color:"#60A5FA"},{name:"班级均值",color:"#F59E0B",dash:true}]);
+
+  var tb=document.getElementById("stuProcess");clear(tb);
+  var rows=[
+    ["过程记录数",s.logs+" 条","行为轨迹＋AI调用＋操作，时间戳可逐条回溯"],
+    ["Prompt 迭代",s.prompts+" 轮","结构化提示词版本演进记录"],
+    ["AI 审查命中",s.reviews+" 次","代码审查／幻觉纠错命中"],
+    ["实践产出偏离",(s.outputDev>0?"+":"")+s.outputDev+"%","相对案例节点目标产出"],
+    ["最近活跃",s.lastActive.slice(0,16).replace("T"," "),"平台埋点最后时间戳"],
+    ["报告状态","已自动生成","雷达图＋过程报告已归档，可导出"]
+  ];
+  rows.forEach(function(r){var tr=document.createElement("tr");
+    r.forEach(function(c,i){var td=document.createElement("td");
+      if(i===1&&c==="已自动生成"){var sp=document.createElement("span");sp.className="auto-tag";sp.textContent=c;td.appendChild(sp);}
+      else td.textContent=c;tr.appendChild(td);});tb.appendChild(tr);});
+
+  var iv=document.getElementById("stuInterv");clear(iv);
+  var ivs=interventionsOf(s);
+  var h=document.createElement("h4");h.style.cssText="font-size:13px;margin:10px 0 6px;color:var(--text)";h.textContent="自动分层干预建议";iv.appendChild(h);
+  if(ivs.length===0){var ok=document.createElement("div");ok.className="note";ok.style.margin="0";ok.textContent="各项指标达标，维持常规挑战任务与常态化学习节奏。";iv.appendChild(ok);}
+  else{ivs.forEach(function(r){var c=document.createElement("div");c.className="iv-card "+r.color;c.style.margin="8px 0";
+    var t=document.createElement("div");t.className="t";
+    var p=document.createElement("span");p.className="pill "+r.color;p.textContent=r.type;t.appendChild(p);
+    var at=document.createElement("span");at.className="auto-tag";at.textContent="自动触发";t.appendChild(at);
+    var a=document.createElement("div");a.className="act";a.textContent=r.measure;
+    c.appendChild(t);c.appendChild(a);iv.appendChild(c);});}
+}
+
+/* ================= 学情分析报告导出（A4 版式 · PDF / HTML，纯前端零依赖） =================
+   流程：建模（blocks）→ 隐藏舞台实测高度并分页 → 每页 SVG foreignObject 光栅化为高清图
+        → 浏览器内直接封装为标准 PDF（/DCTDecode 图像页，A4 595.28×841.89pt）→ 下载。 */
+var RPT = { W:794, H:1123, PAD:46, TOP:46, BOT:62, SCALE:2 };
+RPT.CW = RPT.W - RPT.PAD*2;
+RPT.AVAIL = RPT.H - RPT.TOP - RPT.BOT;
+var RPT_CSS = [
+  ".rp{font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC','Segoe UI',Arial,sans-serif;color:#16233B;font-size:12.5px;line-height:1.6;text-align:left;letter-spacing:0}",
+  ".rp *{box-sizing:border-box}",
+  ".rp-page{position:relative;width:794px;height:1123px;background:#ffffff;overflow:hidden}",
+  ".rp-topbar{position:absolute;left:0;top:0;width:100%;height:6px;background:linear-gradient(90deg,#3B5BDB 0%,#6D4AE0 55%,#8B5CF6 100%)}",
+  ".rp-runhead{position:absolute;left:46px;width:702px;top:19px;display:flex;justify-content:space-between;font-size:10px;color:#8291A6;line-height:1.4}",
+  ".rp-flow{position:absolute;left:46px;width:702px}",
+  ".rp-blk{padding-bottom:12px}",
+  ".rp-foot{position:absolute;left:46px;width:702px;bottom:24px;display:flex;justify-content:space-between;border-top:1px solid #E3E9F2;padding-top:8px;font-size:10px;color:#8291A6;line-height:1.5}",
+  ".rp-mast{padding:2px 0 0}",
+  ".rp-kicker{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#6D4AE0;line-height:1.5}",
+  ".rp-title-row{display:flex;align-items:flex-end;justify-content:space-between;margin-top:5px}",
+  ".rp-h1{font-size:28px;line-height:1.25;font-weight:800;color:#101B33;margin:0;letter-spacing:.01em}",
+  ".rp-rule{width:46px;height:4px;border-radius:2px;background:linear-gradient(90deg,#3B5BDB,#8B5CF6);margin-top:8px}",
+  ".rp-class{font-size:11.5px;font-weight:700;color:#4338CA;background:#EEF2FF;border:1px solid #C7D2FE;border-radius:999px;padding:4px 12px;margin-bottom:3px;white-space:nowrap;line-height:1.5}",
+  ".rp-chips{margin-top:10px}",
+  ".rp-chip{display:inline-block;font-size:11.5px;color:#33415C;background:#F3F6FC;border:1px solid #DCE5F3;border-radius:6px;padding:3px 9px;margin:0 6px 5px 0;white-space:nowrap;line-height:1.5}",
+  ".rp-chip b{color:#14213A;font-weight:700;margin-left:3px}",
+  ".rp-chip.ghost{background:#ffffff;color:#5B6B82}",
+  ".rp-kpis{display:flex;flex-wrap:wrap;margin:0 -5px}",
+  ".rp-kpi{width:calc(33.333% - 10px);margin:0 5px 8px;background:#F6F8FD;border:1px solid #E1E8F3;border-radius:8px;padding:7px 12px 8px}",
+  ".rp-kpi .kl{font-size:10.5px;color:#6B7A92;font-weight:600;line-height:1.5}",
+  ".rp-kpi.c4{width:calc(25% - 10px)}",
+  ".rp-kpi .kv{font-size:21px;font-weight:800;color:#1E2A44;line-height:1.3;margin-top:1px}",
+  ".rp-kpi .kv small{font-size:11.5px;font-weight:600;color:#5B6B82;margin-left:2px}",
+  ".rp-kpi .ks{font-size:10px;color:#7B8AA0;margin-top:1px;line-height:1.5}",
+  ".rp-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:700;background:#E0EAFF;color:#1D4ED8;white-space:nowrap;line-height:1.6}",
+  ".rp-pill.g{background:#DCFCE7;color:#15803D}",
+  ".rp-pill.o{background:#FEF3C7;color:#B45309}",
+  ".rp-pill.r{background:#FEE2E2;color:#B91C1C}",
+  ".rp-h2{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#14213A;border-bottom:1px solid #E3E9F2;margin:0;line-height:1.5;padding:1px 0 6px}",
+  ".rp-h2 i{display:inline-block;width:4px;height:15px;border-radius:2px;background:linear-gradient(180deg,#3B5BDB,#8B5CF6);flex:none}",
+  ".rp-h2 em{font-style:normal;font-size:10.5px;font-weight:600;color:#7B8AA0;margin-left:auto}",
+  ".rp-chart{border:1px solid #E1E8F3;border-radius:10px;background:#F8FAFE;padding:6px 10px 5px;text-align:center}",
+  ".rp-chart svg{display:block;margin:0 auto}",
+  ".rp-legend{display:flex;justify-content:center;gap:18px;font-size:11px;color:#4B5B75;padding-top:2px;line-height:1.6}",
+  ".rp-legend span{display:inline-flex;align-items:center;gap:5px}",
+  ".rp-legend i{display:inline-block;width:10px;height:10px;border-radius:2px}",
+  ".rp-legend i.dash{background:transparent!important;border:2px dashed #F59E0B;border-top:none;height:0;width:15px;border-radius:0}",
+  ".rp-note{background:#F5F3FF;border-left:3px solid #7C5CE6;border-radius:0 6px 6px 0;padding:7px 12px;font-size:11.5px;color:#3D3A66;line-height:1.8}",
+  ".rp-note b{color:#4C1D95}",
+  ".rp-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11.5px;margin:0}",
+  ".rp-table th{background:#F1F5FC;color:#3B4B66;font-weight:700;text-align:left;padding:6px 9px;border:1px solid #DCE5F2;white-space:normal;line-height:1.4}",
+  ".rp-table td{padding:5px 9px;border:1px solid #E4EBF5;color:#22304A;vertical-align:middle;white-space:normal;line-height:1.5;word-break:break-word}",
+  ".rp-table tr.alt td{background:#FAFBFE}",
+  ".rp-table td.c,.rp-table th.c{text-align:center}",
+  ".rp-score{font-weight:800;color:#14213A;font-size:12.5px}",
+  ".rp-meter{height:5px;border-radius:3px;background:#E9EEF7;overflow:hidden;margin-top:0}",
+  ".rp-meter i{display:block;height:100%;border-radius:3px}",
+  ".rp-iv{border:1px solid #E1E8F3;border-left:4px solid #3B5BDB;border-radius:6px;padding:8px 12px 9px;margin-bottom:0;background:#FBFCFE}",
+  ".rp-iv.o{border-left-color:#D97706}",
+  ".rp-iv.r{border-left-color:#DC2626}",
+  ".rp-iv.g{border-left-color:#16A34A}",
+  ".rp-iv-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.5}",
+  ".rp-iv-t b{font-size:12.5px;color:#14213A}",
+  ".rp-iv-tag{font-size:10px;color:#8291A6}",
+  ".rp-iv-m{font-size:11.5px;color:#3E4E68;margin-top:5px;line-height:1.75}",
+  ".rp-ok{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:9px 12px;font-size:11.5px;color:#166534;line-height:1.7}",
+  ".rp-endnote{font-size:10px;color:#8291A6;border-top:1px dashed #D5DDEA;padding-top:8px;line-height:1.8}"
+].join("\n");
+
+/* ---------- 基础工具 ---------- */
+function rptEl(id){return document.getElementById(id);}
+function rptEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function rptAvg(arr){var t=0;for(var i=0;i<arr.length;i++)t+=arr[i];return Math.round(t/arr.length);}
+function rptBandColor(v){return v>=90?"#16A34A":(v>=75?"#3B5BDB":(v>=60?"#D97706":"#DC2626"));}
+function rptPill(v){var b=band(v);return '<span class="rp-pill '+b[1]+'">'+b[0]+'</span>';}
+function rptDelta(v,avg){var d=v-avg;var t=(d>0?"+":"")+d;var c=d>0?"#15803D":(d<0?"#B91C1C":"#64748B");return '<span style="color:'+c+';font-weight:700">'+t+'</span>';}
+function rptMeter(v){return '<div class="rp-meter"><i style="width:'+Math.max(4,v)+'%;background:'+rptBandColor(v)+'"></i></div>';}
+function rptRank(arr){var idx=[];for(var i=0;i<arr.length;i++)idx.push(i);idx.sort(function(a,b){return arr[b]-arr[a];});return idx;}
+function rptCountBelow(vals,avg){var c=0;for(var i=0;i<vals.length;i++){if(vals[i]<avg[i])c++;}return c;}
+function rptNow(){var d=new Date();function p(n){return (n<10?"0":"")+n;}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());}
+
+/* ---------- 报告组件 ---------- */
+function rptChips(items){
+  return '<div class="rp-chips">'+items.map(function(it){
+    return it.plain ? '<span class="rp-chip ghost">'+rptEsc(it.plain)+'</span>' : '<span class="rp-chip">'+rptEsc(it.k)+'<b>'+rptEsc(it.v)+'</b></span>';
+  }).join("")+'</div>';
+}
+function rptTile(l,v,s,cls){return '<div class="rp-kpi'+(cls?" "+cls:"")+'"><div class="kl">'+rptEsc(l)+'</div><div class="kv">'+v+'</div><div class="ks">'+s+'</div></div>';}
+function rptH2(t,note){return '<div class="rp-h2"><i></i><span>'+t+'</span>'+(note?'<em>'+note+'</em>':'')+'</div>';}
+function rptLegend(items){
+  return '<div class="rp-legend">'+items.map(function(it){return '<span><i class="'+(it.dash?"dash":"")+'" style="background:'+it.color+'"></i>'+rptEsc(it.name)+'</span>';}).join("")+'</div>';
+}
+function rptIvCard(who,r){
+  return '<div class="rp-iv '+r.color+'"><div class="rp-iv-t">'+(who?'<b>'+rptEsc(who)+'</b>':'')+'<span class="rp-pill '+r.color+'">'+rptEsc(r.type)+'</span><span class="rp-iv-tag">自动触发规则命中</span></div><div class="rp-iv-m">'+rptEsc(r.measure)+'</div></div>';
+}
+function rptTable(cols,rows){
+  var o='<table class="rp-table"><colgroup>'+cols.map(function(c){return '<col style="width:'+(c.w||"")+'"/>';}).join("")+'</colgroup><thead><tr>';
+  cols.forEach(function(c){o+='<th class="'+(c.cls||"")+'">'+c.t+'</th>';});
+  o+='</tr></thead><tbody>';
+  rows.forEach(function(r,ri){
+    o+='<tr'+(ri%2===1?' class="alt"':'')+'>'+r.map(function(c,ci){return '<td class="'+(cols[ci].cls||"")+'">'+c+'</td>';}).join("")+'</tr>';
+  });
+  return o+'</tbody></table>';
+}
+function rptRadar(series,dims){
+  var W=460,H=312,cx=230,cy=158,R=100,n=dims.length;
+  function P(i,r){var a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];}
+  function f(x){return x.toFixed(1);}
+  var o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 312" width="420" height="285">';
+  for(var ring=5;ring>=1;ring--){
+    var pts=[];for(var i=0;i<n;i++){var p=P(i,R*ring/5);pts.push(f(p[0])+","+f(p[1]));}
+    o+='<polygon points="'+pts.join(" ")+'" fill="'+(ring===5?"#F3F6FC":"none")+'" stroke="#D5DEEC" stroke-width="1"/>';
+  }
+  for(var i=0;i<n;i++){var p=P(i,R);o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+f(p[0])+'" y2="'+f(p[1])+'" stroke="#DFE6F1" stroke-width="1"/>';}
+  series.forEach(function(s){
+    var pts=[];for(var i=0;i<n;i++){var p=P(i,R*(s.v[i]/100));pts.push(f(p[0])+","+f(p[1]));}
+    o+='<polygon points="'+pts.join(" ")+'" fill="'+(s.fill||"rgba(59,91,219,.15)")+'" stroke="'+(s.color||"#3B5BDB")+'" stroke-width="'+(s.width||2)+'" stroke-linejoin="round"'+(s.dash?' stroke-dasharray="6 4"':'')+'/>';
+    for(var i=0;i<n;i++){var p=P(i,R*(s.v[i]/100));o+='<circle cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+(s.dash?2.4:3)+'" fill="'+(s.dot||"#ffffff")+'" stroke="'+(s.color||"#3B5BDB")+'" stroke-width="2"/>';}
+  });
+  for(var i=0;i<n;i++){
+    var p=P(i,R+21);
+    var anchor=Math.abs(p[0]-cx)<8?"middle":(p[0]>cx?"start":"end");
+    o+='<text x="'+f(p[0])+'" y="'+f(p[1])+'" text-anchor="'+anchor+'" dominant-baseline="middle" font-size="11.5" font-weight="600" fill="#46556E" font-family="Microsoft YaHei,PingFang SC,sans-serif">'+rptEsc(dims[i])+'</text>';
+  }
+  return o+"</svg>";
+}
+
+/* ---------- 个人报告 ---------- */
+function rptStudentBlocks(s,time){
+  var B=[], A=s.ability, K=s.knowledge, aAvg=DATA.abilityAvg, kAvg=DATA.knowledgeAvg;
+  var abAvg=rptAvg(A), knAvg=rptAvg(K), ra=rptRank(A), rk=rptRank(K);
+  var abLow=rptCountBelow(A,aAvg), knLow=rptCountBelow(K,kAvg);
+  B.push({html:'<div class="rp-mast"><div class="rp-kicker">广东财经大学 · 财经智能体开发与应用 · 智能学情评价</div>'
+    +'<div class="rp-title-row"><div><div class="rp-h1">学生学情分析报告</div><div class="rp-rule"></div></div><div class="rp-class">2026k-1 班</div></div>'
+    + rptChips([{k:"姓名",v:s.name},{k:"学号",v:s.no},{k:"小组",v:s.group},{k:"岗位",v:s.role},{plain:"生成时间 "+time}])
+    +'</div>'});
+  B.push({html:'<div class="rp-kpis">'
+    + rptTile("综合达成度", s.achieve+'<small>%</small>', rptPill(s.achieve))
+    + rptTile("能力均分 · 七维", abAvg+'<small>分</small>', "能力维度平均得分")
+    + rptTile("知识均分 · 五维", knAvg+'<small>分</small>', "知识维度平均得分")
+    + rptTile("过程记录", s.logs+'<small>条</small>', "行为轨迹＋AI 调用＋操作")
+    + rptTile("Prompt 迭代", s.prompts+'<small>轮</small>', "结构化提示词版本演进")
+    + rptTile("AI 审查命中", s.reviews+'<small>次</small>', "代码审查／幻觉纠错命中")
+    +'</div>'});
+  var insight='<div class="rp-note"><b>画像速读</b>　能力维度中，<b>'+DATA.abilityDims[ra[0]]+'（'+A[ra[0]]+'）</b>、<b>'+DATA.abilityDims[ra[1]]+'（'+A[ra[1]]+'）</b>居前，<b>'+DATA.abilityDims[ra[6]]+'（'+A[ra[6]]+'）</b>相对薄弱；知识维度中，<b>'+DATA.knowledgeDims[rk[0]]+'（'+K[rk[0]]+'）</b>领先，<b>'+DATA.knowledgeDims[rk[4]]+'（'+K[rk[4]]+'）</b>待加强。七项能力中 '+abLow+' 项、五项知识中 '+knLow+' 项低于班级均值，综合达成度处于「'+band(s.achieve)[0]+'」档。</div>';
+  B.push({html:rptH2("一、七维能力达成度画像","本人 vs 班级均值"),keep:true});
+  B.push({html:'<div class="rp-chart">'+rptRadar([
+      {v:A,color:"#3B5BDB",fill:"rgba(59,91,219,.16)",dot:"#ffffff"},
+      {v:aAvg,color:"#F59E0B",fill:"rgba(245,158,11,.05)",dash:true,dot:"#ffffff",width:1.8}
+    ],DATA.abilityDims)+rptLegend([{name:"本人得分",color:"#3B5BDB"},{name:"班级均值",color:"#F59E0B",dash:true}])+'</div>'});
+  B.push({html:insight});
+  B.push({table:{cols:[
+      {t:"能力维度",w:"19%"},
+      {t:"本人得分",w:"14%",cls:"c"},
+      {t:"班级均值",w:"14%",cls:"c"},
+      {t:"差值",w:"11%",cls:"c"},
+      {t:"达成度",w:"28%"},
+      {t:"档位",w:"14%",cls:"c"}],
+    rows:DATA.abilityDims.map(function(d,i){return [
+      '<b>'+d+'</b>',
+      '<span class="rp-score">'+A[i]+'</span>',
+      '<span style="color:#5B6B82">'+aAvg[i]+'</span>',
+      rptDelta(A[i],aAvg[i]),
+      rptMeter(A[i]),
+      rptPill(A[i])
+    ];})}});
+  B.push({html:rptH2("二、五维知识达成度画像","本人 vs 班级均值"),keep:true});
+  B.push({html:'<div class="rp-chart">'+rptRadar([
+      {v:K,color:"#0E9F6E",fill:"rgba(14,159,110,.15)",dot:"#ffffff"},
+      {v:kAvg,color:"#F59E0B",fill:"rgba(245,158,11,.05)",dash:true,dot:"#ffffff",width:1.8}
+    ],DATA.knowledgeDims)+rptLegend([{name:"本人得分",color:"#0E9F6E"},{name:"班级均值",color:"#F59E0B",dash:true}])+'</div>'});
+  B.push({table:{cols:[
+      {t:"知识维度",w:"19%"},
+      {t:"本人得分",w:"14%",cls:"c"},
+      {t:"班级均值",w:"14%",cls:"c"},
+      {t:"差值",w:"11%",cls:"c"},
+      {t:"达成度",w:"28%"},
+      {t:"档位",w:"14%",cls:"c"}],
+    rows:DATA.knowledgeDims.map(function(d,i){return [
+      '<b>'+d+'</b>',
+      '<span class="rp-score">'+K[i]+'</span>',
+      '<span style="color:#5B6B82">'+kAvg[i]+'</span>',
+      rptDelta(K[i],kAvg[i]),
+      rptMeter(K[i]),
+      rptPill(K[i])
+    ];})}});
+  B.push({html:rptH2("三、可追溯过程报告","定期生成 · 每周日 22:00"),keep:true});
+  B.push({table:{cols:[{t:"报告项",w:"18%"},{t:"本期值",w:"26%"},{t:"说明",w:"56%"}],rows:[
+    ["过程记录数", s.logs+" 条", "行为轨迹＋AI 调用＋实践操作，均带时间戳可逐条回溯"],
+    ["Prompt 迭代", s.prompts+" 轮", "结构化提示词版本演进记录（Prompt v1 → v"+s.prompts+"）"],
+    ["AI 审查命中", s.reviews+" 次", "代码审查／幻觉纠错命中次数"],
+    ["实践产出偏离", (s.outputDev>0?"+":"")+s.outputDev+"%", "相对案例节点目标产出"],
+    ["最近活跃", s.lastActive.slice(0,16).replace("T"," "), "平台埋点最后时间戳"],
+    ["报告状态", '<span class="rp-pill g">已自动生成</span>', "雷达图＋过程报告已归档，可由本页导出 PDF"]
+  ]}});
+  B.push({html:rptH2("四、分层干预建议","系统自动触发 · 精准到人"),keep:true});
+  var ivs=interventionsOf(s);
+  if(!ivs.length){
+    B.push({html:'<div class="rp-ok">各项指标达标，维持常规挑战任务与常态化学习节奏。建议持续保持 Prompt 迭代与代码审查记录，冲击「业界接榜挂帅」高阶赛题。</div>'});
+  }else{
+    ivs.forEach(function(r){B.push({html:rptIvCard("",r)});});
+  }
+  B.push({html:'<div class="rp-endnote">报告说明：本报告由智能学情评价系统依据过程性学习数据自动生成，数据为示例样本，实际以教学平台导出为准。综合达成度 ＝ 能力均分×70% ＋ 知识均分×30%；系统每周日 22:00 定期生成个人雷达图与可追溯过程报告，支持按个人或小组回溯、导出。生成时间：'+rptEsc(time)+'。</div>'});
+  return B;
+}
+
+/* ---------- 小组报告 ---------- */
+function rptGroupBlocks(g,time){
+  var B=[];
+  var members=DATA.students.filter(function(s){return s.group===g.name;});
+  var aAvg=DATA.abilityAvg, kAvg=DATA.knowledgeAvg;
+  var abAvg=rptAvg(g.v), knAvg=rptAvg(g.k), rv=rptRank(g.v), rk=rptRank(g.k);
+  var abLow=rptCountBelow(g.v,aAvg), knLow=rptCountBelow(g.k,kAvg);
+  var needList=members.filter(function(s){return interventionsOf(s).length>0;});
+  B.push({html:'<div class="rp-mast"><div class="rp-kicker">广东财经大学 · 财经智能体开发与应用 · 智能学情评价</div>'
+    +'<div class="rp-title-row"><div><div class="rp-h1">小组学情分析报告</div><div class="rp-rule"></div></div><div class="rp-class">2026k-1 班</div></div>'
+    + rptChips([{k:"小组",v:g.name},{k:"成员",v:members.length+" 人"},{k:"综合达成度",v:g.ach+"%"},{k:"案例进度",v:g.casePct+"%"},{plain:"生成时间 "+time}])
+    +'</div>'});
+  B.push({html:'<div class="rp-kpis">'
+    + rptTile("综合达成度", g.ach+'<small>%</small>', rptPill(g.ach), "c4")
+    + rptTile("小组成员", members.length+'<small>人</small>', "案例完成进度 "+g.casePct+"%", "c4")
+    + rptTile("能力均分 · 七维", abAvg+'<small>分</small>', "小组能力维度平均", "c4")
+    + rptTile("知识均分 · 五维", knAvg+'<small>分</small>', "小组知识维度平均", "c4")
+    +'</div>'});
+  var insight='<div class="rp-note"><b>画像速读</b>　本组能力维度中，<b>'+DATA.abilityDims[rv[0]]+'（'+g.v[rv[0]]+'）</b>、<b>'+DATA.abilityDims[rv[1]]+'（'+g.v[rv[1]]+'）</b>居前，<b>'+DATA.abilityDims[rv[6]]+'（'+g.v[rv[6]]+'）</b>相对薄弱；知识维度中，<b>'+DATA.knowledgeDims[rk[0]]+'（'+g.k[rk[0]]+'）</b>领先，<b>'+DATA.knowledgeDims[rk[4]]+'（'+g.k[rk[4]]+'）</b>待夯实。七项能力中 '+abLow+' 项、五项知识中 '+knLow+' 项低于班级均值；综合达成度 '+g.ach+'%，处于「'+band(g.ach)[0]+'」档，案例完成进度 '+g.casePct+'%，共 '+needList.length+' 名成员触发分层干预（见第四部分）。</div>';
+  B.push({html:rptH2("一、小组七维能力画像","本组 vs 班级均值"),keep:true});
+  B.push({html:'<div class="rp-chart">'+rptRadar([
+      {v:g.v,color:"#3B5BDB",fill:"rgba(59,91,219,.16)",dot:"#ffffff"},
+      {v:aAvg,color:"#F59E0B",fill:"rgba(245,158,11,.05)",dash:true,dot:"#ffffff",width:1.8}
+    ],DATA.abilityDims)+rptLegend([{name:"本组得分",color:"#3B5BDB"},{name:"班级均值",color:"#F59E0B",dash:true}])+'</div>'});
+  B.push({html:insight});
+  B.push({table:{cols:[
+      {t:"能力维度",w:"19%"},
+      {t:"本组得分",w:"14%",cls:"c"},
+      {t:"班级均值",w:"14%",cls:"c"},
+      {t:"差值",w:"11%",cls:"c"},
+      {t:"达成度",w:"28%"},
+      {t:"档位",w:"14%",cls:"c"}],
+    rows:DATA.abilityDims.map(function(d,i){return [
+      '<b>'+d+'</b>',
+      '<span class="rp-score">'+g.v[i]+'</span>',
+      '<span style="color:#5B6B82">'+aAvg[i]+'</span>',
+      rptDelta(g.v[i],aAvg[i]),
+      rptMeter(g.v[i]),
+      rptPill(g.v[i])
+    ];})}});
+  B.push({html:rptH2("二、小组五维知识画像","本组 vs 班级均值"),keep:true});
+  B.push({html:'<div class="rp-chart">'+rptRadar([
+      {v:g.k,color:"#0E9F6E",fill:"rgba(14,159,110,.15)",dot:"#ffffff"},
+      {v:kAvg,color:"#F59E0B",fill:"rgba(245,158,11,.05)",dash:true,dot:"#ffffff",width:1.8}
+    ],DATA.knowledgeDims)+rptLegend([{name:"本组得分",color:"#0E9F6E"},{name:"班级均值",color:"#F59E0B",dash:true}])+'</div>'});
+  B.push({table:{cols:[
+      {t:"知识维度",w:"19%"},
+      {t:"本组得分",w:"14%",cls:"c"},
+      {t:"班级均值",w:"14%",cls:"c"},
+      {t:"差值",w:"11%",cls:"c"},
+      {t:"达成度",w:"28%"},
+      {t:"档位",w:"14%",cls:"c"}],
+    rows:DATA.knowledgeDims.map(function(d,i){return [
+      '<b>'+d+'</b>',
+      '<span class="rp-score">'+g.k[i]+'</span>',
+      '<span style="color:#5B6B82">'+kAvg[i]+'</span>',
+      rptDelta(g.k[i],kAvg[i]),
+      rptMeter(g.k[i]),
+      rptPill(g.k[i])
+    ];})}});
+  B.push({html:rptH2("三、组成员学情明细","逐人画像 · 可追溯"),keep:true});
+  B.push({table:{cols:[
+      {t:"学号",w:"10%",cls:"c"},
+      {t:"姓名",w:"8%"},
+      {t:"岗位",w:"14%"},
+      {t:"综合达成度",w:"21%"},
+      {t:"能力均分",w:"10%",cls:"c"},
+      {t:"知识均分",w:"10%",cls:"c"},
+      {t:"过程记录",w:"11%",cls:"c"},
+      {t:"干预提示",w:"16%"}],
+    rows:members.map(function(s){
+      var ivs=interventionsOf(s);
+      var hint=ivs.length ? ivs.map(function(r){return '<span class="rp-pill '+r.color+'" style="margin:1px 3px 1px 0">'+rptEsc(r.type)+'</span>';}).join("") : '<span style="color:#15803D;font-weight:600">常规挑战任务</span>';
+      return [
+        '<span style="color:#5B6B82">'+rptEsc(s.no)+'</span>',
+        '<b>'+rptEsc(s.name)+'</b>',
+        rptEsc(s.role),
+        '<div style="display:flex;align-items:center;gap:6px"><span class="rp-score">'+s.achieve+'</span>'+rptPill(s.achieve)+'</div>'+rptMeter(s.achieve),
+        rptAvg(s.ability),
+        rptAvg(s.knowledge),
+        s.logs+" 条",
+        hint
+      ];
+    })}});
+  B.push({html:rptH2("四、分层干预清单","逐人给出改进措施"),keep:true});
+  if(!needList.length){
+    B.push({html:'<div class="rp-ok">本组全部成员各项指标达标，维持常规挑战任务与常态化学习节奏，可优先对接真实数据集赛题。</div>'});
+  }else{
+    needList.forEach(function(s){
+      interventionsOf(s).forEach(function(r){B.push({html:rptIvCard(s.name+" · "+s.no,r)});});
+    });
+  }
+  B.push({html:'<div class="rp-endnote">报告说明：本报告由智能学情评价系统依据过程性学习数据自动生成，数据为示例样本，实际以教学平台导出为准。综合达成度 ＝ 能力均分×70% ＋ 知识均分×30%；系统每周日 22:00 定期生成个人与小组报告，支持按小组／个人回溯与导出。生成时间：'+rptEsc(time)+'。</div>'});
+  return B;
+}
+
+/* ---------- 分页（隐藏舞台实测高度） ---------- */
+var rptMeasureEl=null;
+function rptEnsureStage(){
+  if(rptMeasureEl && document.body.contains(rptMeasureEl)) return rptMeasureEl;
+  var st=document.getElementById("rptStage");
+  if(!st){
+    st=document.createElement("div"); st.id="rptStage"; st.className="rp"; st.setAttribute("aria-hidden","true");
+    st.style.cssText="position:absolute;left:-20000px;top:0;width:702px;visibility:hidden;pointer-events:none";
+    document.body.appendChild(st);
+  }
+  var inner=document.getElementById("rptMeasure");
+  if(!inner){inner=document.createElement("div"); inner.id="rptMeasure"; st.appendChild(inner);}
+  rptMeasureEl=inner; return inner;
+}
+function rptMeasure(innerHtml){
+  var m=rptEnsureStage();
+  m.innerHTML='<div class="rp-blk" id="rptMeasureBlk">'+innerHtml+'</div>';
+  var el=document.getElementById("rptMeasureBlk");
+  return el.getBoundingClientRect().height;
+}
+function rptBlockHtml(b){return b.table?rptTable(b.table.cols,b.table.rows):b.html;}
+function rptPaginate(blocks){
+  var avail=RPT.AVAIL;
+  var items=[];
+  blocks.forEach(function(b){
+    if(b.table){
+      var h=rptMeasure(rptTable(b.table.cols,b.table.rows));
+      if(h<=avail){items.push({b:b,h:h});return;}
+      var rows=b.table.rows, start=0;
+      while(start<rows.length){
+        var best=1;
+        for(var take=1;take<=rows.length-start;take++){
+          var th=rptMeasure(rptTable(b.table.cols,rows.slice(start,start+take)));
+          if(th<=avail){best=take;}else{break;}
+        }
+        var chunk=rows.slice(start,start+best);
+        var ch=rptMeasure(rptTable(b.table.cols,chunk));
+        items.push({b:{table:{cols:b.table.cols,rows:chunk}},h:ch});
+        start+=best;
+      }
+      return;
+    }
+    items.push({b:b,h:rptMeasure(b.html)});
+  });
+  var pages=[[]], y=0;
+  function newPage(){pages.push([]);y=0;}
+  for(var i=0;i<items.length;i++){
+    var it=items[i], b=it.b, h=it.h;
+    if(b.keep && y>0){
+      var nx=items[i+1];
+      var need=h+(nx?Math.min(nx.h,170):0);
+      if(y+need>avail+0.5) newPage();
+    }
+    if(y+h>avail+0.5 && y>0) newPage();
+    pages[pages.length-1].push('<div class="rp-blk">'+rptBlockHtml(b)+'</div>');
+    y+=h;
+  }
+  return pages;
+}
+
+/* ---------- 页面模板与光栅化 ---------- */
+function rptRunningHead(meta){
+  return '<div class="rp-runhead"><span>'+rptEsc(meta.title)+' · '+rptEsc(meta.target)+'</span><span>《财经智能体开发与应用》· 2026k-1 班</span></div>';
+}
+function rptFooter(meta,no,total){
+  return '<div class="rp-foot"><span>智能学情分析与多维评价系统 · 自动生成（'+rptEsc(meta.time)+'）</span><span>第 '+no+' / '+total+' 页</span></div>';
+}
+function rptPageMarkup(pageBlocks,idx,total,meta){
+  return '<div class="rp-page"><div class="rp-topbar"></div>'
+    +(idx>0?rptRunningHead(meta):'')
+    +'<div class="rp-flow" style="top:'+RPT.TOP+'px">'+pageBlocks.join("")+'</div>'
+    + rptFooter(meta,idx+1,total)
+    +'</div>';
+}
+function rptSvgDocument(pageHtml){
+  return '<?xml version="1.0" encoding="UTF-8"?>'
+    +'<svg xmlns="http://www.w3.org/2000/svg" width="'+RPT.W+'" height="'+RPT.H+'" viewBox="0 0 '+RPT.W+' '+RPT.H+'">'
+    +'<foreignObject x="0" y="0" width="'+RPT.W+'" height="'+RPT.H+'">'
+    +'<div xmlns="http://www.w3.org/1999/xhtml" class="rp" style="width:'+RPT.W+'px;height:'+RPT.H+'px;margin:0;padding:0;background:#ffffff">'
+    +'<style type="text/css"><![CDATA[\n'+RPT_CSS+'\n]]></style>'
+    + pageHtml
+    +'</div></foreignObject></svg>';
+}
+function rptLoadSvgImage(svgStr){
+  return new Promise(function(resolve,reject){
+    var img=new Image();
+    img.onload=function(){resolve(img);};
+    img.onerror=function(){reject(new Error("SVG 排版渲染失败"));};
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgStr);
+  });
+}
+function rptRasterizePage(pageHtml){
+  return rptLoadSvgImage(rptSvgDocument(pageHtml)).then(function(img){
+    var c=document.createElement("canvas");
+    c.width=RPT.W*RPT.SCALE; c.height=RPT.H*RPT.SCALE;
+    var ctx=c.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img,0,0,c.width,c.height);
+    // 顶部渐变色条若未绘出，说明 foreignObject 未成功渲染
+    var px=ctx.getImageData(Math.floor(c.width/2),3,1,1).data;
+    if(px[0]>240 && px[1]>240 && px[2]>240) throw new Error("页面光栅化结果为空");
+    return c;
+  });
+}
+
+/* ---------- 纯前端 PDF 封装（A4 · JPEG 图像页） ---------- */
+function rptStrBytes(s){return new TextEncoder().encode(s);}
+function rptB64Bytes(b64){var bin=atob(b64);var u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+function rptUtf16Hex(s){
+  var out="FEFF";
+  for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);out+=("0000"+c.toString(16).toUpperCase()).slice(-4);}
+  return out;
+}
+function rptPdfDate(d){
+  function p(n){return (n<10?"0":"")+n;}
+  return "D:"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"+08'00'";
+}
+function rptBuildPdf(imgs,title){
+  var chunks=[], len=0;
+  function push(x){var b=(typeof x==="string")?rptStrBytes(x):x;chunks.push(b);len+=b.length;}
+  function pushBytes(arr){var b=new Uint8Array(arr);chunks.push(b);len+=b.length;}
+  var offsets=[0];
+  var n=imgs.length, totalObjs=3+3*n;
+  var PW=595.28, PH=841.89;
+  push("%PDF-1.4\n");
+  pushBytes([0x25,0xE2,0xE3,0xCF,0xD3,0x0A]);
+  offsets[1]=len;
+  push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  offsets[2]=len;
+  var kids=[];for(var i=0;i<n;i++){kids.push((4+3*i)+" 0 R");}
+  push("2 0 obj\n<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>\nendobj\n");
+  offsets[3]=len;
+  push("3 0 obj\n<< /Title <"+rptUtf16Hex(title)+"> /Subject <"+rptUtf16Hex("学情分析报告")+"> /Creator <"+rptUtf16Hex("智能学情分析与多维评价系统")+"> /Producer <"+rptUtf16Hex("智能学情分析与多维评价系统 · 报告导出引擎")+"> /CreationDate ("+rptPdfDate(new Date())+") >>\nendobj\n");
+  for(var i=0;i<n;i++){
+    var pg=4+3*i, ct=5+3*i, im=6+3*i, jpg=imgs[i].jpeg;
+    offsets[pg]=len;
+    push(pg+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /XObject << /Im0 "+im+" 0 R >> >> /Contents "+ct+" 0 R >>\nendobj\n");
+    offsets[ct]=len;
+    var stream="q "+PW+" 0 0 "+PH+" 0 0 cm /Im0 Do Q\n";
+    push(ct+" 0 obj\n<< /Length "+stream.length+" >>\nstream\n"+stream+"endstream\nendobj\n");
+    offsets[im]=len;
+    push(im+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+imgs[i].w+" /Height "+imgs[i].h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n");
+    push(jpg);
+    push("\nendstream\nendobj\n");
+  }
+  var xref=len;
+  var x="xref\n0 "+(totalObjs+1)+"\n0000000000 65535 f \r\n";
+  for(var k=1;k<=totalObjs;k++){x+=("0000000000"+offsets[k]).slice(-10)+" 00000 n \r\n";}
+  x+="trailer\n<< /Size "+(totalObjs+1)+" /Root 1 0 R /Info 3 0 R >>\nstartxref\n"+xref+"\n%%EOF\n";
+  push(x);
+  return new Blob(chunks,{type:"application/pdf"});
+}
+
+/* ---------- 生成入口 ---------- */
+async function rptRenderPdf(blocks,meta,onProgress){
+  var t0=Date.now(), tick=onProgress||function(){};
+  function step(msg,pct){try{tick(msg,pct);}catch(e){} return new Promise(function(r){setTimeout(r,20);});}
+  await step("正在排版与分页…",6);
+  var pages=rptPaginate(blocks), total=pages.length, imgs=[], previews=[];
+  for(var i=0;i<total;i++){
+    await step("正在渲染第 "+(i+1)+" / "+total+" 页…", 8+Math.round(i/total*86));
+    var html=rptPageMarkup(pages[i],i,total,meta);
+    var c=await rptRasterizePage(html);
+    imgs.push({jpeg:rptB64Bytes(c.toDataURL("image/jpeg",0.92).split(",")[1]),w:c.width,h:c.height});
+    if(meta.debug) previews.push({data:c.toDataURL("image/jpeg",0.86),w:c.width,h:c.height});
+  }
+  await step("正在封装 PDF 文件…", 96);
+  var blob=rptBuildPdf(imgs,meta.title+" · "+meta.target);
+  return {blob:blob,pages:total,ms:Date.now()-t0,previews:previews};
+}
+function rptHtmlDoc(blocks,meta){
+  var body=blocks.map(function(b){return '<div class="rp-blk">'+rptBlockHtml(b)+'</div>';}).join("");
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>'+rptEsc(meta.title+" - "+meta.target)+'</title><style>'
+    +'html,body{margin:0;padding:0;background:#EEF1F6}'
+    + RPT_CSS
+    +'\n@page{size:A4;margin:12mm 0}'
+    +'\n@media print{html,body{background:#fff}.rp-doc{box-shadow:none!important;margin:0!important;width:auto!important;padding:0!important}.rp-blk{break-inside:auto}.rp-h2{break-after:avoid}.rp-table tr{break-inside:avoid}.rp-chart,.rp-note,.rp-ok{break-inside:avoid}.rp-iv{break-inside:avoid}.rp-kpis{break-inside:avoid}}'
+    +'</style></head><body><div class="rp rp-doc" style="box-sizing:border-box;width:794px;margin:24px auto;background:#fff;padding:34px 46px 30px;box-shadow:0 8px 30px rgba(20,35,70,.12)">'+body+'</div></body></html>';
+}
+function rptDownload(blob,filename){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=filename;a.style.display="none";
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){try{document.body.removeChild(a);}catch(e){}URL.revokeObjectURL(url);},4000);
+}
+function rptOpenPrintWindow(html){
+  var w=null;
+  try{w=window.open("","_blank");}catch(e){}
+  if(!w){toast("浏览器拦截了新窗口：请允许本页弹出窗口后重试。",true);return false;}
+  try{
+    w.document.open();w.document.write(html);w.document.close();
+    setTimeout(function(){try{w.focus();w.print();}catch(e){}},700);
+    return true;
+  }catch(e){return false;}
+}
+
+/* ---------- 导出弹窗 ---------- */
+var rptState={scope:"student",busy:false};
+function rptFillStudentSelect(){
+  var sel=rptEl("rptStudent");sel.innerHTML="";
+  DATA.groups.forEach(function(g){
+    var list=DATA.students.filter(function(s){return s.group===g.name;});
+    var og=document.createElement("optgroup");og.label=g.name+"（"+list.length+" 人）";
+    list.forEach(function(s){
+      var o=document.createElement("option");o.value=s.id;o.textContent=s.no+" · "+s.name+" · "+s.role;og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  var pref=null;
+  try{var cur=rptEl("fStudent").value;if(cur&&cur!=="all")pref=cur;}catch(e){}
+  if(!pref){var g=currentGroup();if(g){var f=studentsInScope()[0];if(f)pref=f.id;}}
+  if(!pref&&DATA.students[0])pref=DATA.students[0].id;
+  if(pref)sel.value=pref;
+}
+function rptFillGroupSelect(){
+  var sel=rptEl("rptGroup");sel.innerHTML="";
+  DATA.groups.forEach(function(g){
+    var n=DATA.students.filter(function(s){return s.group===g.name;}).length;
+    var o=document.createElement("option");o.value=g.name;o.textContent=g.name+"（"+n+" 人 · 综合达成度 "+g.ach+"%）";sel.appendChild(o);
+  });
+  var g=currentGroup();if(g&&DATA.groups.some(function(x){return x.name===g;}))sel.value=g;
+}
+function rptCurrentStudent(){var id=rptEl("rptStudent").value;return DATA.students.filter(function(s){return s.id===id;})[0]||DATA.students[0];}
+function rptCurrentGroup(){var n=rptEl("rptGroup").value;return DATA.groups.filter(function(g){return g.name===n;})[0]||DATA.groups[0];}
+function rptSetScope(scope){
+  rptState.scope=scope;
+  document.querySelectorAll("#rptMask .seg button").forEach(function(b){
+    var on=b.getAttribute("data-scope")===scope;
+    b.classList.toggle("active",on);b.setAttribute("aria-selected",on?"true":"false");
+  });
+  rptEl("rptStudentField").hidden=(scope!=="student");
+  rptEl("rptGroupField").hidden=(scope!=="group");
+  rptRefreshCard();
+}
+function rptRefreshCard(){
+  var cards=rptEl("rptCards"),tip=rptEl("rptTip");
+  if(rptState.scope==="student"){
+    var s=rptCurrentStudent();if(!s){cards.innerHTML="";return;}
+    cards.innerHTML=
+      '<div class="m-card"><div class="k">报告对象</div><div class="v">'+rptEsc(s.name)+' <small>'+rptEsc(s.no)+'</small></div></div>'
+      +'<div class="m-card"><div class="k">小组 / 岗位</div><div class="v">'+rptEsc(s.group)+' <small>'+rptEsc(s.role)+'</small></div></div>'
+      +'<div class="m-card"><div class="k">综合达成度</div><div class="v">'+s.achieve+'<small>%</small> <small>'+band(s.achieve)[0]+'</small></div></div>';
+    tip.innerHTML='将生成 <b>A4 版式 PDF</b>（约 2–3 页）：个人画像与关键指标 → 七维能力雷达图及明细 → 五维知识雷达图及明细 → 可追溯过程报告 → 分层干预建议。文件自动命名并直接下载。';
+  }else{
+    var g=rptCurrentGroup();if(!g){cards.innerHTML="";return;}
+    var ms=DATA.students.filter(function(x){return x.group===g.name;});
+    var need=ms.filter(function(x){return interventionsOf(x).length>0;}).length;
+    cards.innerHTML=
+      '<div class="m-card"><div class="k">报告对象</div><div class="v">'+rptEsc(g.name)+' <small>'+ms.length+' 人</small></div></div>'
+      +'<div class="m-card"><div class="k">综合达成度</div><div class="v">'+g.ach+'<small>%</small> <small>'+band(g.ach)[0]+'</small></div></div>'
+      +'<div class="m-card"><div class="k">案例进度 / 需干预</div><div class="v">'+g.casePct+'<small>%</small> <small>· '+need+' 人</small></div></div>';
+    tip.innerHTML='将生成 <b>A4 版式 PDF</b>（约 2–3 页）：小组综合画像与关键指标 → 七维能力、五维知识雷达图及明细 → 组成员学情明细表 → 分层干预清单（逐人给出改进措施）。文件自动命名并直接下载。';
+  }
+}
+function rptOpen(){
+  var _t=rptEl("toast");if(_t)_t.classList.remove("show");
+  rptFillStudentSelect();rptFillGroupSelect();
+  var curStu="";try{curStu=rptEl("fStudent").value;}catch(e){}
+  var defScope=(curStu==="all"&&currentGroup())?"group":"student";
+  rptSetScope(defScope);
+  rptEl("rptMask").hidden=false;
+  document.body.style.overflow="hidden";
+  setTimeout(function(){try{rptEl("rptPdf").focus();}catch(e){}},30);
+}
+function rptClose(){
+  if(rptState.busy)return;
+  rptEl("rptMask").hidden=true;
+  document.body.style.overflow="";
+}
+function rptBusy(on,text,pct){
+  rptEl("rptBusy").hidden=!on;
+  if(text)rptEl("rptBusyText").textContent=text;
+  if(typeof pct==="number")rptEl("rptProg").style.width=Math.max(4,Math.min(100,pct))+"%";
+}
+var rptToastTimer=null;
+function toast(msg,isErr){
+  var t=rptEl("toast");if(!t)return;
+  t.textContent=msg;t.classList.toggle("err",!!isErr);t.classList.add("show");
+  clearTimeout(rptToastTimer);rptToastTimer=setTimeout(function(){t.classList.remove("show");},3600);
+}
+function rptLock(on){
+  rptState.busy=on;
+  rptEl("rptPdf").disabled=on;rptEl("rptHtml").disabled=on;
+  rptEl("rptClose").disabled=on;rptEl("rptCancel").disabled=on;
+}
+function rptCollect(scope,time){
+  if(scope==="group"){
+    var g=rptCurrentGroup();if(!g)return null;
+    var members=DATA.students.filter(function(s){return s.group===g.name;});
+    return {
+      blocks:rptGroupBlocks(g,time),
+      meta:{title:"小组学情分析报告",target:g.name+" · "+members.length+" 人",time:time},
+      base:"学情分析报告-小组-"+g.name
+    };
+  }
+  var s=rptCurrentStudent();if(!s)return null;
+  return {
+    blocks:rptStudentBlocks(s,time),
+    meta:{title:"学生学情分析报告",target:s.name+" · "+s.no,time:time},
+    base:"学情分析报告-个人-"+s.name+"-"+s.no
+  };
+}
+async function rptExportPdf(){
+  if(rptState.busy)return;
+  var scope=rptState.scope,pack=rptCollect(scope,rptNow());
+  if(!pack){toast("暂无可导出的报告对象。",true);return;}
+  rptLock(true);
+  rptBusy(true,"正在排版与分页…",6);
+  try{
+    var res=await rptRenderPdf(pack.blocks,pack.meta,function(msg,pct){rptBusy(true,msg,pct);});
+    rptBusy(true,"正在保存文件…",100);
+    rptDownload(res.blob,pack.base+".pdf");
+    rptLock(false);rptBusy(false);rptClose();
+    toast("已导出 " + res.pages + " 页 PDF：" + pack.base + ".pdf");
+  }catch(err){
+    rptLock(false);rptBusy(false);
+    try{console.warn("[report] PDF 生成失败，转打印另存：",err);}catch(e){}
+    var ok=rptOpenPrintWindow(rptHtmlDoc(pack.blocks,pack.meta));
+    if(ok)toast("已打开打印视图：在打印对话框中选择「另存为 PDF」即可。",false);
+  }
+}
+function rptExportHtml(){
+  if(rptState.busy)return;
+  var pack=rptCollect(rptState.scope,rptNow());
+  if(!pack){toast("暂无可导出的报告对象。",true);return;}
+  rptDownload(new Blob(["\ufeff"+rptHtmlDoc(pack.blocks,pack.meta)],{type:"text/html;charset=utf-8"}),pack.base+".html");
+  rptClose();
+  toast("已导出 HTML："+pack.base+".html");
+}
+function initReportExport(){
+  var st=document.createElement("style");st.id="rptCss";st.appendChild(document.createTextNode(RPT_CSS));document.head.appendChild(st);
+  rptEl("btnExportReport").addEventListener("click",rptOpen);
+  rptEl("rptClose").addEventListener("click",rptClose);
+  rptEl("rptCancel").addEventListener("click",rptClose);
+  rptEl("rptMask").addEventListener("mousedown",function(e){if(e.target===rptEl("rptMask"))rptClose();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!rptEl("rptMask").hidden)rptClose();});
+  document.querySelectorAll("#rptMask .seg button").forEach(function(b){
+    b.addEventListener("click",function(){rptSetScope(b.getAttribute("data-scope"));});
+  });
+  rptEl("rptStudent").addEventListener("change",rptRefreshCard);
+  rptEl("rptGroup").addEventListener("change",rptRefreshCard);
+  rptEl("rptPdf").addEventListener("click",rptExportPdf);
+  rptEl("rptHtml").addEventListener("click",rptExportHtml);
+}
+window.RPT_API={render:rptRenderPdf,paginate:rptPaginate,studentBlocks:rptStudentBlocks,groupBlocks:rptGroupBlocks,htmlDoc:rptHtmlDoc,collect:rptCollect,now:rptNow,css:RPT_CSS,consts:RPT};
+
+/* ================= 初始化 ================= */
+function init(){
+  drawRadar("radarMain",[
+    {v:DATA.abilityMain,color:"#60A5FA",fill:"rgba(96,165,250,.18)",dot:"#0F1729"},
+    {v:DATA.abilityAvg,color:"#F59E0B",fill:"rgba(245,158,11,.06)",dash:true,dot:"#F59E0B"}
+  ],DATA.abilityDims);
+  legend("radarLegend",[{name:"本组",color:"#60A5FA"},{name:"班级均值",color:"#F59E0B",dash:true}]);
+
+  drawRadar("radarKnow",[
+    {v:DATA.knowledgeMain,color:"#10B981",fill:"rgba(16,185,129,.20)",dot:"#fff"},
+    {v:DATA.knowledgeAvg,color:"#F59E0B",fill:"rgba(245,158,11,.06)",dash:true,dot:"#F59E0B"}
+  ],DATA.knowledgeDims);
+  legend("knowLegend",[{name:"本组",color:"#10B981"},{name:"班级均值",color:"#F59E0B",dash:true}]);
+
+  drawRadar("radarMulti",DATA.groups.map(function(g){return {v:g.v,color:g.color,fill:"transparent",dot:g.color,width:2};}),DATA.abilityDims);
+  legend("groupLegend",DATA.groups.map(function(g){return {name:g.name,color:g.color};}));
+
+  drawHBar("barKnowledge",DATA.knowledge,"#3B82F6");
+  drawVBar("barModule",DATA.modules,"#10B981");
+  drawDonut("donutRole",DATA.roles);
+  drawDonut("donutMajor",DATA.majors,{cx:118,cy:140,R:86,r:52,lx:232,ly:58,centerLabel:"选课学生"});
+  drawCaseProgress("caseProgress",DATA.cases);
+  drawLine("lineTime",DATA.timeline);
+  populateStudentSelect();
+  renderStudentView();
+  updateBoard();
+
+  document.querySelectorAll(".nav button").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll(".nav button").forEach(function(x){x.classList.remove("active");});
+      document.querySelectorAll(".section").forEach(function(x){x.classList.remove("active");});
+      b.classList.add("active");
+      document.getElementById("tab-"+b.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+  document.getElementById("btnRefresh").addEventListener("click",function(){updateBoard();renderStudentView();});
+  document.getElementById("fGroup").addEventListener("change",function(){populateStudentSelect();renderStudentView();updateBoard();});
+  document.getElementById("fStudent").addEventListener("change",renderStudentView);
+  document.getElementById("fRole").addEventListener("change",updateBoard);
+  document.getElementById("btnClear").addEventListener("click",function(){
+    if(confirm("确认清空当前日志视图？此操作仅影响本地展示，不改动源数据。")){
+      DATA.ops=[];updateBoard();
+    }
+  });
+  initReportExport();
+  document.getElementById("btnExport").addEventListener("click",function(){
+    var rows=filteredOps();var head="时间戳,班级小组,岗位,模块,操作内容,状态变更\n";
+    var body=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+    var blob=new Blob(["\ufeff"+head+body],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="过程性学习记录样本.csv";a.click();URL.revokeObjectURL(a.href);
+  });
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
